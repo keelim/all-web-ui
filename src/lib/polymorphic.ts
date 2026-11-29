@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 
 export type PolymorphicProps<T extends React.ElementType, Props = object> = Props & {
   as?: T;
@@ -8,7 +8,7 @@ export type PolymorphicProps<T extends React.ElementType, Props = object> = Prop
 export type PolymorphicRef<T extends React.ElementType> = React.ComponentPropsWithRef<T>['ref'];
 
 export type PolymorphicComponent<DefaultElement extends React.ElementType, Props = object> = <
-  T extends React.ElementType = DefaultElement
+  T extends React.ElementType = DefaultElement,
 >(
-  props: PolymorphicProps<T, Props>
+  props: PolymorphicProps<T, Props>,
 ) => React.ReactElement | null;

@@ -1,20 +1,25 @@
+import { spawn } from 'node:child_process';
 import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
 import { verifyPackageDist } from './verify-package.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
 const distDir = resolve(repoRoot, 'dist');
-const tscBin = resolve(repoRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'tsc.cmd' : 'tsc');
+const tscBin = resolve(
+  repoRoot,
+  'node_modules',
+  '.bin',
+  process.platform === 'win32' ? 'tsc.cmd' : 'tsc',
+);
 
 await removeDistDir();
 
 await new Promise((resolvePromise, rejectPromise) => {
   const child = spawn(tscBin, ['-p', 'tsconfig.build.json'], {
     cwd: repoRoot,
-    stdio: 'inherit'
+    stdio: 'inherit',
   });
 
   child.on('exit', (code) => {
@@ -57,11 +62,11 @@ async function rewriteRelativeJsSpecifiers(directory) {
     const rewritten = original
       .replace(
         /((?:import|export)\s[^'"]*?from\s*['"])(\.\.?\/[^'"]+)(['"])/g,
-        (_, prefix, specifier, suffix) => `${prefix}${withJsExtension(specifier)}${suffix}`
+        (_, prefix, specifier, suffix) => `${prefix}${withJsExtension(specifier)}${suffix}`,
       )
       .replace(
         /(\bimport\s*['"])(\.\.?\/[^'"]+)(['"])/g,
-        (_, prefix, specifier, suffix) => `${prefix}${withJsExtension(specifier)}${suffix}`
+        (_, prefix, specifier, suffix) => `${prefix}${withJsExtension(specifier)}${suffix}`,
       );
 
     if (rewritten !== original) {

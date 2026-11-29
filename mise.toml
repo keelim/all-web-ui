@@ -22,8 +22,8 @@ run = "bun install --frozen-lockfile"
 
 [tasks.lint]
 depends = ["doctor"]
-description = "Run the package's existing static TypeScript check"
-run = "bun run typecheck"
+description = "Run Biome check and static TypeScript check"
+run = "bun run check && bun run typecheck"
 
 [tasks.test]
 depends = ["doctor"]

@@ -1,45 +1,45 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { TextArea as AstryxTextArea } from "@astryxdesign/core/TextArea";
+import { TextArea as AstryxTextArea } from '@astryxdesign/core/TextArea';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 export interface TextareaProps
-  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
   onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
 }
 
-function toTextareaValue(value: TextareaProps["value"] | TextareaProps["defaultValue"]) {
+function toTextareaValue(value: TextareaProps['value'] | TextareaProps['defaultValue']) {
   if (Array.isArray(value)) {
-    return value[0] ?? "";
+    return value[0] ?? '';
   }
 
-  return value == null ? "" : String(value);
+  return value == null ? '' : String(value);
 }
 
 function getTextareaLabel({
   ariaLabel,
   placeholder,
-  title
+  title,
 }: {
-  ariaLabel: TextareaProps["aria-label"];
-  placeholder: TextareaProps["placeholder"];
-  title: TextareaProps["title"];
+  ariaLabel: TextareaProps['aria-label'];
+  placeholder: TextareaProps['placeholder'];
+  title: TextareaProps['title'];
 }) {
-  if (typeof ariaLabel === "string" && ariaLabel.trim().length > 0) {
+  if (typeof ariaLabel === 'string' && ariaLabel.trim().length > 0) {
     return ariaLabel;
   }
 
-  if (typeof title === "string" && title.trim().length > 0) {
+  if (typeof title === 'string' && title.trim().length > 0) {
     return title;
   }
 
-  if (typeof placeholder === "string" && placeholder.trim().length > 0) {
+  if (typeof placeholder === 'string' && placeholder.trim().length > 0) {
     return placeholder;
   }
 
-  return "Textarea";
+  return 'Textarea';
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
@@ -56,28 +56,24 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       placeholder,
       rows,
       title,
-      "aria-label": ariaLabel,
+      'aria-label': ariaLabel,
       readOnly,
       spellCheck,
       ...props
     },
-    ref
+    ref,
   ) => {
-    const [uncontrolledValue, setUncontrolledValue] = React.useState(
-      toTextareaValue(defaultValue)
-    );
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(toTextareaValue(defaultValue));
     const isControlled = value !== undefined;
     const hasSpellCheck =
-      spellCheck === undefined
-        ? undefined
-        : spellCheck === true || spellCheck === "true";
+      spellCheck === undefined ? undefined : spellCheck === true || spellCheck === 'true';
 
     if (readOnly) {
       return (
         <textarea
           className={cn(
-            "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-            className
+            'flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+            className,
           )}
           ref={ref}
           value={value}
@@ -85,6 +81,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           disabled={disabled}
           required={required}
           name={name}
+          // biome-ignore lint/a11y/noAutofocus: forwards caller-provided autoFocus prop
           autoFocus={autoFocus}
           onChange={onChange}
           placeholder={placeholder}
@@ -118,14 +115,14 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         rows={rows}
         hasSpellCheck={hasSpellCheck}
         className={cn(
-          "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-          className
+          'flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
-Textarea.displayName = "Textarea";
+Textarea.displayName = 'Textarea';
 
 export { Textarea };

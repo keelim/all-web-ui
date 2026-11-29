@@ -17,21 +17,21 @@ function main() {
 
   const files = findFiles(distDir).map((file) => ({
     file: relative(distDir, file),
-    bytes: statSync(file).size
+    bytes: statSync(file).size,
   }));
 
   const totals = {
     total: sum(files),
     js: sum(files.filter((entry) => entry.file.endsWith('.js'))),
     css: sum(files.filter((entry) => entry.file.endsWith('.css'))),
-    dts: sum(files.filter((entry) => entry.file.endsWith('.d.ts')))
+    dts: sum(files.filter((entry) => entry.file.endsWith('.d.ts'))),
   };
 
   const violations = [
     ['total', totals.total, config.maxTotalBytes],
     ['javascript', totals.js, config.maxJavaScriptBytes],
     ['css', totals.css, config.maxCssBytes],
-    ['declarations', totals.dts, config.maxDeclarationBytes]
+    ['declarations', totals.dts, config.maxDeclarationBytes],
   ].filter(([, actual, budget]) => actual > budget);
 
   for (const file of files) {
@@ -47,8 +47,8 @@ function main() {
       ['total', formatBytes(totals.total), formatBytes(config.maxTotalBytes)],
       ['javascript', formatBytes(totals.js), formatBytes(config.maxJavaScriptBytes)],
       ['css', formatBytes(totals.css), formatBytes(config.maxCssBytes)],
-      ['declarations', formatBytes(totals.dts), formatBytes(config.maxDeclarationBytes)]
-    ]
+      ['declarations', formatBytes(totals.dts), formatBytes(config.maxDeclarationBytes)],
+    ],
   );
 
   console.log('\n[bundle-budget] largest files');
@@ -57,14 +57,18 @@ function main() {
     files
       .sort((a, b) => b.bytes - a.bytes || a.file.localeCompare(b.file))
       .slice(0, 15)
-      .map((entry) => [entry.file, formatBytes(entry.bytes)])
+      .map((entry) => [entry.file, formatBytes(entry.bytes)]),
   );
 
   if (violations.length > 0) {
     console.error('\n[bundle-budget] Violations:');
     printTable(
       ['Scope', 'Size', 'Budget'],
-      violations.map(([scope, actual, budget]) => [scope, formatBytes(actual), formatBytes(budget)])
+      violations.map(([scope, actual, budget]) => [
+        scope,
+        formatBytes(actual),
+        formatBytes(budget),
+      ]),
     );
     process.exit(1);
   }
@@ -97,7 +101,7 @@ function formatBytes(bytes) {
 
 function printTable(headers, rows) {
   const widths = headers.map((header, column) =>
-    Math.max(header.length, ...rows.map((row) => String(row[column]).length))
+    Math.max(header.length, ...rows.map((row) => String(row[column]).length)),
   );
   const render = (cells) =>
     `| ${cells.map((cell, index) => String(cell).padEnd(widths[index])).join(' | ')} |`;

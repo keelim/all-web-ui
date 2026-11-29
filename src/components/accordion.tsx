@@ -1,17 +1,18 @@
 'use client';
 
-import * as React from 'react';
 import {
   CollapsibleGroup as AstryxCollapsibleGroup,
-  useCollapsible
+  useCollapsible,
 } from '@astryxdesign/core/Collapsible';
 import { ChevronDown } from 'lucide-react';
+import * as React from 'react';
 
 import { cn } from '../lib/cn';
 
 type AccordionValue = string | string[];
 
-export interface AccordionProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+export interface AccordionProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   type?: 'single' | 'multiple';
   collapsible?: boolean;
   defaultValue?: AccordionValue;
@@ -29,12 +30,15 @@ export interface AccordionContentProps extends React.HTMLAttributes<HTMLDivEleme
   forceMount?: boolean;
 }
 
-const AccordionRootContext = React.createContext<Pick<AccordionProps, 'type' | 'collapsible'> | null>(null);
+const AccordionRootContext = React.createContext<Pick<
+  AccordionProps,
+  'type' | 'collapsible'
+> | null>(null);
 const AccordionItemContext = React.createContext<{ value: string } | null>(null);
 
 const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
   { type = 'single', collapsible = false, defaultValue, value, onValueChange, children, ...props },
-  ref
+  ref,
 ) {
   return (
     <AccordionRootContext.Provider value={{ type, collapsible }}>
@@ -58,7 +62,7 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
     <AccordionItemContext.Provider value={{ value }}>
       <div ref={ref} className={cn('border-b', className)} {...props} />
     </AccordionItemContext.Provider>
-  )
+  ),
 );
 AccordionItem.displayName = 'AccordionItem';
 
@@ -78,11 +82,14 @@ const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerPro
           data-state={state}
           className={cn(
             'flex flex-1 items-center justify-between py-4 font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
-            className
+            className,
           )}
           onClick={(event) => {
             onClick?.(event);
-            if (!event.defaultPrevented && (root?.collapsible || !isOpen || root?.type === 'multiple')) {
+            if (
+              !event.defaultPrevented &&
+              (root?.collapsible || !isOpen || root?.type === 'multiple')
+            ) {
               toggle();
             }
           }}
@@ -93,7 +100,7 @@ const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerPro
         </button>
       </h3>
     );
-  }
+  },
 );
 AccordionTrigger.displayName = 'AccordionTrigger';
 
@@ -117,11 +124,13 @@ const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>
         className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
         {...props}
       >
-        {hasRendered || forceMount ? <div className={cn('pb-4 pt-0', className)}>{children}</div> : null}
+        {hasRendered || forceMount ? (
+          <div className={cn('pb-4 pt-0', className)}>{children}</div>
+        ) : null}
       </div>
     );
-  }
+  },
 );
 AccordionContent.displayName = 'AccordionContent';
 
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

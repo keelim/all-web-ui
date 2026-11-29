@@ -12,9 +12,14 @@ export const kuiThemeSelectors = {
     '.theme-finance.dark',
     '.kui-theme-finance.dark',
     "[data-kui-theme='finance'].dark",
-    "[data-kui-theme='finance'][data-theme='dark']"
+    "[data-kui-theme='finance'][data-theme='dark']",
   ],
-  'admin-bw': ['.theme-admin-bw', '.kui-theme-admin-bw', '.admin-bw-theme', "[data-kui-theme='admin-bw']"]
+  'admin-bw': [
+    '.theme-admin-bw',
+    '.kui-theme-admin-bw',
+    '.admin-bw-theme',
+    "[data-kui-theme='admin-bw']",
+  ],
 } as const satisfies Record<KuiThemeScopeName, readonly string[]>;
 
 export const requiredThemeTokenNames = [
@@ -80,14 +85,14 @@ export const requiredThemeTokenNames = [
   '--success-foreground',
   '--border',
   '--input',
-  '--ring'
+  '--ring',
 ] as const;
 
 export type RequiredThemeTokenName = (typeof requiredThemeTokenNames)[number];
 
 export const themeTokenContract = {
   required: requiredThemeTokenNames,
-  selectors: kuiThemeSelectors
+  selectors: kuiThemeSelectors,
 } as const;
 
 export function isKuiThemeId(value: unknown): value is KuiThemeId {

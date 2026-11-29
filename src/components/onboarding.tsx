@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Text as AstryxText } from '@astryxdesign/core/Text';
+import type * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -31,7 +31,10 @@ export function OnboardingStepList({
   ...props
 }: OnboardingStepListProps) {
   return (
-    <ol className={cn('kui-onboarding-steps', `kui-onboarding-steps--${orientation}`, className)} {...props}>
+    <ol
+      className={cn('kui-onboarding-steps', `kui-onboarding-steps--${orientation}`, className)}
+      {...props}
+    >
       {steps.map((step, index) => {
         const state = resolveStepState(step, activeStepId, completedStepIds);
         return (
@@ -41,13 +44,19 @@ export function OnboardingStepList({
             data-step-state={state}
             aria-current={state === 'active' ? 'step' : undefined}
           >
-            <AstryxTextRuntime as="span" className="kui-onboarding-step__indicator" aria-hidden="true">
+            <AstryxTextRuntime
+              as="span"
+              className="kui-onboarding-step__indicator"
+              aria-hidden="true"
+            >
               {state === 'complete' ? 'OK' : index + 1}
             </AstryxTextRuntime>
             <span className="kui-onboarding-step__body">
               <AstryxTextRuntime as="span" className="kui-onboarding-step__title">
                 {step.title}
-                {step.optional ? <span className="kui-onboarding-step__optional">Optional</span> : null}
+                {step.optional ? (
+                  <span className="kui-onboarding-step__optional">Optional</span>
+                ) : null}
                 <span className="sr-only">{getStepStateLabel(state)}</span>
               </AstryxTextRuntime>
               {step.description ? (
@@ -80,7 +89,10 @@ export function OnboardingHighlight({
   ...props
 }: OnboardingHighlightProps) {
   return (
-    <div className={cn('kui-onboarding-highlight', `kui-onboarding-highlight--${tone}`, className)} {...props}>
+    <div
+      className={cn('kui-onboarding-highlight', `kui-onboarding-highlight--${tone}`, className)}
+      {...props}
+    >
       {marker ? <span className="kui-onboarding-highlight__marker">{marker}</span> : null}
       <div className="kui-onboarding-highlight__content">
         {title ? (
@@ -143,7 +155,11 @@ export function OnboardingTour({
         </div>
         {actions ? <div className="kui-onboarding-tour__actions">{actions}</div> : null}
       </div>
-      <OnboardingStepList steps={steps} activeStepId={activeStepId} completedStepIds={completedStepIds} />
+      <OnboardingStepList
+        steps={steps}
+        activeStepId={activeStepId}
+        completedStepIds={completedStepIds}
+      />
       {children ? <div className="kui-onboarding-tour__content">{children}</div> : null}
     </section>
   );
@@ -152,7 +168,7 @@ export function OnboardingTour({
 function resolveStepState(
   step: OnboardingStep,
   activeStepId: string | undefined,
-  completedStepIds: string[]
+  completedStepIds: string[],
 ): OnboardingStepState {
   if (step.state) return step.state;
   if (completedStepIds.includes(step.id)) return 'complete';

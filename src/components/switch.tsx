@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Switch as AstryxSwitch } from "@astryxdesign/core/Switch";
+import { Switch as AstryxSwitch } from '@astryxdesign/core/Switch';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 type AstryxSwitchProps = React.ComponentPropsWithoutRef<typeof AstryxSwitch>;
 
 export type SwitchProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "checked" | "defaultChecked" | "onChange" | "value" | "role" | "children"
+  'checked' | 'defaultChecked' | 'onChange' | 'value' | 'role' | 'children'
 > & {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -20,32 +20,29 @@ export type SwitchProps = Omit<
 function getSwitchLabel({
   ariaLabel,
   children,
-  title
+  title,
 }: {
-  ariaLabel: SwitchProps["aria-label"];
-  children: SwitchProps["children"];
-  title: SwitchProps["title"];
+  ariaLabel: SwitchProps['aria-label'];
+  children: SwitchProps['children'];
+  title: SwitchProps['title'];
 }) {
-  if (typeof ariaLabel === "string" && ariaLabel.trim().length > 0) {
+  if (typeof ariaLabel === 'string' && ariaLabel.trim().length > 0) {
     return ariaLabel;
   }
 
-  if (typeof children === "string" || typeof children === "number") {
+  if (typeof children === 'string' || typeof children === 'number') {
     return String(children);
   }
 
-  if (typeof title === "string" && title.trim().length > 0) {
+  if (typeof title === 'string' && title.trim().length > 0) {
     return title;
   }
 
-  return "Switch";
+  return 'Switch';
 }
 
-function setForwardedRef<T>(
-  ref: React.ForwardedRef<T>,
-  value: T | null
-) {
-  if (typeof ref === "function") {
+function setForwardedRef<T>(ref: React.ForwardedRef<T>, value: T | null) {
+  if (typeof ref === 'function') {
     ref(value);
     return;
   }
@@ -60,7 +57,7 @@ function syncSwitchState(input: HTMLInputElement | null, checked: boolean) {
     return;
   }
 
-  input.setAttribute("aria-checked", String(checked));
+  input.setAttribute('aria-checked', String(checked));
 }
 
 const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
@@ -74,13 +71,12 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
       onCheckedChange,
       children,
       title,
-      "aria-label": ariaLabel,
+      'aria-label': ariaLabel,
       ...props
     },
-    ref
+    ref,
   ) => {
-    const [uncontrolledChecked, setUncontrolledChecked] =
-      React.useState(defaultChecked);
+    const [uncontrolledChecked, setUncontrolledChecked] = React.useState(defaultChecked);
     const isControlled = checked !== undefined;
     const isChecked = isControlled ? checked : uncontrolledChecked;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -91,7 +87,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
         setForwardedRef(ref, node);
         syncSwitchState(node, isChecked);
       },
-      [ref, isChecked]
+      [ref, isChecked],
     );
 
     React.useLayoutEffect(() => {
@@ -108,14 +104,12 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
         <AstryxSwitch
           ref={setInputRef}
           label={getSwitchLabel({ ariaLabel, children, title })}
-          isLabelHidden={
-            typeof children !== "string" && typeof children !== "number"
-          }
+          isLabelHidden={typeof children !== 'string' && typeof children !== 'number'}
           value={isChecked}
           isDisabled={disabled}
           className={cn(
-            "peer inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center",
-            className
+            'peer inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center',
+            className,
           )}
           onChange={(nextChecked) => {
             if (ignoreNextChangeRef.current) {
@@ -131,18 +125,13 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
           }}
           {...(props as Omit<
             AstryxSwitchProps,
-            | "label"
-            | "isLabelHidden"
-            | "value"
-            | "isDisabled"
-            | "className"
-            | "onChange"
+            'label' | 'isLabelHidden' | 'value' | 'isDisabled' | 'className' | 'onChange'
           >)}
         />
       </div>
     );
-  }
+  },
 );
-Switch.displayName = "Switch";
+Switch.displayName = 'Switch';
 
 export { Switch };

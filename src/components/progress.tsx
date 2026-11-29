@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { ProgressBar as AstryxProgressBar } from "@astryxdesign/core/ProgressBar";
+import { ProgressBar as AstryxProgressBar } from '@astryxdesign/core/ProgressBar';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 export type ProgressProps = React.HTMLAttributes<HTMLDivElement> & {
   value?: number | null;
   max?: number;
-  "aria-label"?: string;
+  'aria-label'?: string;
   isIndeterminate?: boolean;
 };
 
@@ -21,23 +21,20 @@ function normalizeProgressValue(value: number | null | undefined, max: number) {
 }
 
 const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
-  ({ className, value, max = 100, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ className, value, max = 100, 'aria-label': ariaLabel, ...props }, ref) => {
     return (
       <AstryxProgressBar
         ref={ref}
-        label={ariaLabel ?? "Progress"}
+        label={ariaLabel ?? 'Progress'}
         isLabelHidden
         value={normalizeProgressValue(value, max)}
         max={max}
-        className={cn(
-          "relative h-4 w-full overflow-hidden rounded-full bg-secondary",
-          className
-        )}
+        className={cn('relative h-4 w-full overflow-hidden rounded-full bg-secondary', className)}
         {...props}
       />
     );
-  }
+  },
 );
-Progress.displayName = "Progress";
+Progress.displayName = 'Progress';
 
 export { Progress };

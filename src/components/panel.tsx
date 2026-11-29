@@ -1,6 +1,5 @@
-import * as React from 'react';
-
 import { Card as AstryxCard } from '@astryxdesign/core/Card';
+import * as React from 'react';
 import { cn } from '../lib/cn';
 import type { PolymorphicComponent, PolymorphicProps, PolymorphicRef } from '../lib/polymorphic';
 
@@ -11,14 +10,16 @@ type PanelOwnProps = {
 
 export type PanelProps<T extends React.ElementType = 'div'> = PolymorphicProps<T, PanelOwnProps>;
 
-function PanelInner<T extends React.ElementType = 'div'>({
-  as,
-  variant = 'elevated',
-  padded = true,
-  className,
-  ...props
-}: PanelProps<T>, ref: PolymorphicRef<T>) {
-  const classNames = cn('kui-panel', `kui-panel--${variant}`, padded && 'kui-panel--padded', className);
+function PanelInner<T extends React.ElementType = 'div'>(
+  { as, variant = 'elevated', padded = true, className, ...props }: PanelProps<T>,
+  ref: PolymorphicRef<T>,
+) {
+  const classNames = cn(
+    'kui-panel',
+    `kui-panel--${variant}`,
+    padded && 'kui-panel--padded',
+    className,
+  );
 
   if (!as) {
     return (
@@ -27,7 +28,10 @@ function PanelInner<T extends React.ElementType = 'div'>({
         padding={0}
         variant={variant === 'soft' ? 'muted' : 'default'}
         className={classNames}
-        {...(props as Omit<React.ComponentProps<typeof AstryxCard>, 'padding' | 'variant' | 'className'>)}
+        {...(props as Omit<
+          React.ComponentProps<typeof AstryxCard>,
+          'padding' | 'variant' | 'className'
+        >)}
       />
     );
   }
@@ -35,11 +39,13 @@ function PanelInner<T extends React.ElementType = 'div'>({
   return React.createElement(as, {
     ref: ref as React.ComponentPropsWithRef<T>['ref'],
     className: classNames,
-    ...props
+    ...props,
   } as React.ComponentPropsWithRef<T>);
 }
 
-const PanelRoot = React.forwardRef(PanelInner as React.ForwardRefRenderFunction<unknown, PanelProps>);
+const PanelRoot = React.forwardRef(
+  PanelInner as React.ForwardRefRenderFunction<unknown, PanelProps>,
+);
 PanelRoot.displayName = 'Panel';
 
 export const Panel = PanelRoot as PolymorphicComponent<'div', PanelOwnProps>;

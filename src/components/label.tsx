@@ -1,37 +1,30 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { FieldLabel as AstryxFieldLabel } from "@astryxdesign/core/Field";
-import { cva, type VariantProps } from "class-variance-authority";
+import { FieldLabel as AstryxFieldLabel } from '@astryxdesign/core/Field';
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 const labelVariants = cva(
-  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+  'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
 );
 
-export type LabelProps = React.ComponentPropsWithoutRef<"label"> &
+export type LabelProps = React.ComponentPropsWithoutRef<'label'> &
   VariantProps<typeof labelVariants>;
 
 const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
   ({ children, className, htmlFor, id, ...props }, ref) => {
     const hasOnlyAstryxSupportedProps = Object.keys(props).length === 0;
-    const hasTextLabel = typeof children === "string" || typeof children === "number";
+    const hasTextLabel = typeof children === 'string' || typeof children === 'number';
 
     if (
       className === undefined &&
-      typeof htmlFor === "string" &&
+      typeof htmlFor === 'string' &&
       hasTextLabel &&
       hasOnlyAstryxSupportedProps
     ) {
-      return (
-        <AstryxFieldLabel
-          ref={ref}
-          inputID={htmlFor}
-          label={String(children)}
-          labelID={id}
-        />
-      );
+      return <AstryxFieldLabel ref={ref} inputID={htmlFor} label={String(children)} labelID={id} />;
     }
 
     return (
@@ -45,8 +38,8 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
         {children}
       </label>
     );
-  }
+  },
 );
-Label.displayName = "Label";
+Label.displayName = 'Label';
 
 export { Label };

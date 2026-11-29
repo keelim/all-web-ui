@@ -83,7 +83,7 @@ const {
   Tooltip,
   TooltipContent,
   TooltipProvider,
-  TooltipTrigger
+  TooltipTrigger,
 } = await import('../../src');
 
 afterEach(() => {
@@ -102,7 +102,7 @@ afterEach(() => {
 function ControlledCheckbox({
   disabled = false,
   initialChecked = false,
-  onChange = mock()
+  onChange = mock(),
 }: {
   disabled?: boolean;
   initialChecked?: boolean | 'indeterminate';
@@ -160,7 +160,7 @@ function ControlledSlider({ onChange = mock() }: { onChange?: (value: number[]) 
 
 function ControlledSwitch({
   disabled = false,
-  onChange = mock()
+  onChange = mock(),
 }: {
   disabled?: boolean;
   onChange?: (checked: boolean) => void;
@@ -198,7 +198,7 @@ function ControlledToast({ onAction = mock() }: { onAction?: () => void }) {
 function keyOptions(key: string) {
   return {
     key,
-    code: key === ' ' ? 'Space' : key
+    code: key === ' ' ? 'Space' : key,
   };
 }
 
@@ -224,7 +224,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <AccordionTrigger>Overview</AccordionTrigger>
           <AccordionContent>Quarterly metrics</AccordionContent>
         </AccordionItem>
-      </Accordion>
+      </Accordion>,
     );
 
     const trigger = screen.getByRole('button', { name: /overview/i });
@@ -258,7 +258,7 @@ describe('all-web-ui DOM interaction contracts', () => {
             <AlertDialogAction onClick={onAction}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /delete report/i }));
@@ -279,18 +279,23 @@ describe('all-web-ui DOM interaction contracts', () => {
     render(
       <AlertDialog>
         <AlertDialogTrigger>Archive report</AlertDialogTrigger>
-        <AlertDialogContent accessibleTitle="Archive report?" accessibleDescription="Confirm before archiving this report.">
+        <AlertDialogContent
+          accessibleTitle="Archive report?"
+          accessibleDescription="Confirm before archiving this report."
+        >
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
-      </AlertDialog>
+      </AlertDialog>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /archive report/i }));
     const dialog = await screen.findByRole('alertdialog', { name: /archive report\?/i });
     expect(dialog.getAttribute('aria-describedby')).toBeTruthy();
-    expect(screen.getByText('Confirm before archiving this report.').className).toContain('sr-only');
+    expect(screen.getByText('Confirm before archiving this report.').className).toContain(
+      'sr-only',
+    );
   });
 
   it('shows Avatar fallback when the image cannot load', async () => {
@@ -298,7 +303,7 @@ describe('all-web-ui DOM interaction contracts', () => {
       <Avatar>
         <AvatarImage alt="Keelim profile" src="/missing-avatar.png" />
         <AvatarFallback>KL</AvatarFallback>
-      </Avatar>
+      </Avatar>,
     );
 
     expect(screen.queryByRole('img', { name: /keelim profile/i })).toBeNull();
@@ -306,25 +311,27 @@ describe('all-web-ui DOM interaction contracts', () => {
   });
 
   it('selects Calendar dates and exposes focused day state', async () => {
-  const onSelect = mock();
-  const selectedISO = '2026-06-12';
-  const targetISO = '2026-06-15';
+    const onSelect = mock();
+    const selectedISO = '2026-06-12';
+    const targetISO = '2026-06-15';
 
-  render(
-    <Calendar
+    render(
+      <Calendar
         mode="single"
         month={new Date(2026, 5, 1)}
         onSelect={onSelect}
         selected={new Date(2026, 5, 12)}
-      />
+      />,
     );
 
-  const selected = document.querySelector(`button[data-date="${selectedISO}"]`) as HTMLButtonElement;
-  expect(selected).toBeTruthy();
-  expect(selected.className).toContain('astryx-calendar-day');
-  expect(selected.getAttribute('aria-selected')).toBe('true');
+    const selected = document.querySelector(
+      `button[data-date="${selectedISO}"]`,
+    ) as HTMLButtonElement;
+    expect(selected).toBeTruthy();
+    expect(selected.className).toContain('astryx-calendar-day');
+    expect(selected.getAttribute('aria-selected')).toBe('true');
 
-  const target = document.querySelector(`button[data-date="${targetISO}"]`) as HTMLButtonElement;
+    const target = document.querySelector(`button[data-date="${targetISO}"]`) as HTMLButtonElement;
     fireEvent.click(target);
     expect(onSelect).toHaveBeenCalled();
   });
@@ -364,7 +371,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <DialogTitle>Edit profile</DialogTitle>
           <DialogDescription>Change the shared account metadata.</DialogDescription>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
 
     const trigger = screen.getByRole('button', { name: /edit profile/i });
@@ -382,10 +389,13 @@ describe('all-web-ui DOM interaction contracts', () => {
     render(
       <Dialog>
         <DialogTrigger>Open fallback dialog</DialogTrigger>
-        <DialogContent accessibleTitle="Fallback profile dialog" closeLabel="Dismiss profile dialog">
+        <DialogContent
+          accessibleTitle="Fallback profile dialog"
+          closeLabel="Dismiss profile dialog"
+        >
           <DialogDescription>Fallback dialog description.</DialogDescription>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /open fallback dialog/i }));
@@ -431,7 +441,7 @@ describe('all-web-ui DOM interaction contracts', () => {
             </TableRow>
           </TableBody>
         </Table>
-      </>
+      </>,
     );
 
     expect(alertTitleRef.current?.tagName).toBe('H5');
@@ -451,13 +461,15 @@ describe('all-web-ui DOM interaction contracts', () => {
           <button type="button">Revenue owner</button>
         </HoverCardTrigger>
         <HoverCardContent>Owns shared revenue reporting.</HoverCardContent>
-      </HoverCard>
+      </HoverCard>,
     );
 
     const trigger = screen.getByText('Revenue owner');
     fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
     fireEvent.mouseEnter(trigger);
-    const content = (await screen.findByText(/shared revenue reporting/i)).closest('[data-state]') as HTMLElement;
+    const content = (await screen.findByText(/shared revenue reporting/i)).closest(
+      '[data-state]',
+    ) as HTMLElement;
     expect(content.getAttribute('data-state')).toBe('open');
     expect(container.contains(content)).toBe(false);
     fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
@@ -481,7 +493,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <PopoverContent>Saved filter controls</PopoverContent>
         </Popover>
         <button type="button">Outside</button>
-      </div>
+      </div>,
     );
 
     const trigger = screen.getByRole('button', { name: /filters/i });
@@ -559,10 +571,12 @@ describe('all-web-ui DOM interaction contracts', () => {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="alpha">Alpha</SelectItem>
-          <SelectItem disabled value="blocked">Blocked</SelectItem>
+          <SelectItem disabled value="blocked">
+            Blocked
+          </SelectItem>
           <SelectItem value="beta">Beta</SelectItem>
         </SelectContent>
-      </Select>
+      </Select>,
     );
 
     const trigger = screen.getByRole('combobox', { name: /workspace/i });
@@ -609,7 +623,7 @@ describe('all-web-ui DOM interaction contracts', () => {
         min={0}
         thumbLabels={['Minimum allocation', 'Maximum allocation']}
         value={[20, 80]}
-      />
+      />,
     );
     expect(screen.getByRole('slider', { name: /minimum allocation/i })).toBeTruthy();
     expect(screen.getByRole('slider', { name: /maximum allocation/i })).toBeTruthy();
@@ -623,7 +637,7 @@ describe('all-web-ui DOM interaction contracts', () => {
       <>
         <ControlledSwitch onChange={onChange} />
         <ControlledSwitch disabled onChange={disabledChange} />
-      </>
+      </>,
     );
 
     const [enabled, disabled] = screen.getAllByRole('switch', { name: /email alerts/i });
@@ -650,7 +664,7 @@ describe('all-web-ui DOM interaction contracts', () => {
         defaultChecked={false}
         onClick={composedClick}
         onCheckedChange={composedChange}
-      />
+      />,
     );
 
     const composed = screen.getByRole('switch', { name: /click composition/i });
@@ -666,7 +680,7 @@ describe('all-web-ui DOM interaction contracts', () => {
         aria-label="Prevented switch"
         onClick={(event) => event.preventDefault()}
         onCheckedChange={preventedChange}
-      />
+      />,
     );
 
     const prevented = screen.getByRole('switch', { name: /prevented switch/i });
@@ -701,7 +715,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <ToastClose />
         </Toast>
         <ToastViewport />
-      </ToastProvider>
+      </ToastProvider>,
     );
     const defaultClose = screen.getByRole('button', { name: /dismiss notification/i });
     expect(defaultClose.className).toContain('text-destructive-foreground');
@@ -718,14 +732,16 @@ describe('all-web-ui DOM interaction contracts', () => {
           <DropdownMenuItem onSelect={onItem}>Archive</DropdownMenuItem>
           <DropdownMenuItem disabled>Disabled action</DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>,
     );
 
     const trigger = screen.getByRole('button', { name: /actions/i });
     fireEvent.pointerDown(trigger);
     fireEvent.click(trigger);
     expect(await screen.findByRole('menu')).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: /disabled action/i }).getAttribute('aria-disabled')).toBe('true');
+    expect(
+      screen.getByRole('menuitem', { name: /disabled action/i }).getAttribute('aria-disabled'),
+    ).toBe('true');
 
     fireEvent.keyDown(document.activeElement ?? trigger, { key: 'ArrowDown' });
     fireEvent.keyDown(document.activeElement ?? trigger, { key: 'Enter' });
@@ -748,7 +764,7 @@ describe('all-web-ui DOM interaction contracts', () => {
             <DropdownMenuRadioItem value="week">Weekly</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>,
     );
 
     const trigger = screen.getByRole('button', { name: /actions/i });
@@ -776,7 +792,7 @@ describe('all-web-ui DOM interaction contracts', () => {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>,
     );
 
     const trigger = screen.getByRole('button', { name: /actions/i });
@@ -799,7 +815,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <SheetTitle>Account settings</SheetTitle>
           <SheetDescription>Update account defaults.</SheetDescription>
         </SheetContent>
-      </Sheet>
+      </Sheet>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: /open right sheet/i }));
@@ -816,10 +832,13 @@ describe('all-web-ui DOM interaction contracts', () => {
           <SheetTitle>Account settings</SheetTitle>
           <SheetDescription>Update account defaults.</SheetDescription>
         </SheetContent>
-      </Sheet>
+      </Sheet>,
     );
     fireEvent.click(screen.getByRole('button', { name: /open left sheet/i }));
-    expect(await screen.findByRole('dialog')).toHaveProperty('className', expect.stringContaining('left-0'));
+    expect(await screen.findByRole('dialog')).toHaveProperty(
+      'className',
+      expect.stringContaining('left-0'),
+    );
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
@@ -832,7 +851,7 @@ describe('all-web-ui DOM interaction contracts', () => {
             <SheetTitle>{side} panel</SheetTitle>
             <SheetDescription>{side} description</SheetDescription>
           </SheetContent>
-        </Sheet>
+        </Sheet>,
       );
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`open ${side} sheet`, 'i') }));
       const dialog = await screen.findByRole('dialog', { name: new RegExp(`${side} panel`, 'i') });
@@ -846,7 +865,7 @@ describe('all-web-ui DOM interaction contracts', () => {
         <SheetContent accessibleTitle="Fallback sheet" closeLabel="Dismiss sheet">
           <SheetDescription>Fallback sheet description.</SheetDescription>
         </SheetContent>
-      </Sheet>
+      </Sheet>,
     );
     fireEvent.click(screen.getByRole('button', { name: /open fallback sheet/i }));
     const fallbackSheet = await screen.findByRole('dialog', { name: /fallback sheet/i });
@@ -865,10 +884,16 @@ describe('all-web-ui DOM interaction contracts', () => {
           </TabsTrigger>
           <TabsTrigger value="details">Details</TabsTrigger>
         </TabsList>
-        <TabsContent forceMount value="overview">Overview content</TabsContent>
-        <TabsContent forceMount value="blocked">Blocked content</TabsContent>
-        <TabsContent forceMount value="details">Details content</TabsContent>
-      </Tabs>
+        <TabsContent forceMount value="overview">
+          Overview content
+        </TabsContent>
+        <TabsContent forceMount value="blocked">
+          Blocked content
+        </TabsContent>
+        <TabsContent forceMount value="details">
+          Details content
+        </TabsContent>
+      </Tabs>,
     );
 
     const overview = screen.getByRole('tab', { name: /overview/i });
@@ -880,8 +905,12 @@ describe('all-web-ui DOM interaction contracts', () => {
     overview.focus();
     pressKey(overview, 'ArrowRight');
     await waitFor(() => expect(details.getAttribute('aria-selected')).toBe('true'));
-    expect(screen.getByText('Blocked content').closest('[role="tabpanel"]')?.getAttribute('data-state')).toBe('inactive');
-    expect(screen.getByText('Details content').closest('[role="tabpanel"]')?.getAttribute('data-state')).toBe('active');
+    expect(
+      screen.getByText('Blocked content').closest('[role="tabpanel"]')?.getAttribute('data-state'),
+    ).toBe('inactive');
+    expect(
+      screen.getByText('Details content').closest('[role="tabpanel"]')?.getAttribute('data-state'),
+    ).toBe('active');
 
     fireEvent.mouseDown(overview, { button: 0, ctrlKey: false });
     fireEvent.click(overview);
@@ -895,7 +924,7 @@ describe('all-web-ui DOM interaction contracts', () => {
           <TooltipTrigger>Margin</TooltipTrigger>
           <TooltipContent>Net revenue after costs.</TooltipContent>
         </Tooltip>
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const trigger = screen.getByText('Margin');

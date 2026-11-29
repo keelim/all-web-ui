@@ -2,16 +2,8 @@
 // Verifies the public package contract against built dist artifacts and npm pack output.
 
 import { spawn } from 'node:child_process';
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  symlink,
-  writeFile
-} from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -46,7 +38,7 @@ async function verifyPackContents() {
   await verifyPackageDist();
 
   const result = await runCommand('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-    cwd: repoRoot
+    cwd: repoRoot,
   });
   const packs = JSON.parse(result.stdout || '[]');
   const pack = packs[0];
@@ -68,7 +60,7 @@ async function verifyPackContents() {
   if (missing.length > 0 || unexpected.length > 0) {
     const details = [
       ...missing.map((file) => `missing ${file}`),
-      ...unexpected.map((file) => `unexpected ${file}`)
+      ...unexpected.map((file) => `unexpected ${file}`),
     ];
     fail(`npm pack contents failed:\n${details.map((detail) => `  - ${detail}`).join('\n')}`);
   }
@@ -92,11 +84,11 @@ async function verifyConsumerSmoke() {
         "import { componentManifest as ManifestSubpath } from '@keelim/all-web-ui/manifest';",
         "if (Button !== SubpathButton) throw new Error('root and subpath Button exports diverged');",
         "if (!Array.isArray(componentManifest) || componentManifest.length !== ManifestSubpath.length) throw new Error('manifest export mismatch');",
-        "const emitter = createTelemetryEmitter({ optIn: false });",
+        'const emitter = createTelemetryEmitter({ optIn: false });',
         "const result = emitter.emit({ type: 'onboarding.step.viewed', payload: { tourId: 'tour', stepId: 'step', stepIndex: 0 } });",
-        "if (result.reason !== 'opt-out') throw new Error('telemetry smoke failed');"
+        "if (result.reason !== 'opt-out') throw new Error('telemetry smoke failed');",
       ].join('\n'),
-      'utf8'
+      'utf8',
     );
     await runCommand(process.execPath, ['runtime-smoke.mjs'], { cwd: tempDir });
 
@@ -114,9 +106,9 @@ async function verifyConsumerSmoke() {
         'void Button;',
         'void ButtonSubpath;',
         'void props;',
-        ...importLines
+        ...importLines,
       ].join('\n'),
-      'utf8'
+      'utf8',
     );
     await writeFile(
       resolve(tempDir, 'tsconfig.json'),
@@ -129,17 +121,22 @@ async function verifyConsumerSmoke() {
             jsx: 'react-jsx',
             strict: true,
             skipLibCheck: false,
-            noEmit: true
+            noEmit: true,
           },
-          include: ['type-smoke.ts']
+          include: ['type-smoke.ts'],
         },
         null,
-        2
+        2,
       )}\n`,
-      'utf8'
+      'utf8',
     );
 
-    const tscBin = resolve(repoRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'tsc.cmd' : 'tsc');
+    const tscBin = resolve(
+      repoRoot,
+      'node_modules',
+      '.bin',
+      process.platform === 'win32' ? 'tsc.cmd' : 'tsc',
+    );
     await runCommand(tscBin, ['-p', 'tsconfig.json'], { cwd: tempDir });
 
     await verifySubpathBundleIsolation(tempDir);
@@ -159,11 +156,8 @@ async function verifySubpathBundleIsolation(tempDir) {
   const entrypoint = resolve(tempDir, 'bundle-smoke.ts');
   await writeFile(
     entrypoint,
-    [
-      "import { Button } from '@keelim/all-web-ui/button';",
-      "console.log(Button);"
-    ].join('\n'),
-    'utf8'
+    ["import { Button } from '@keelim/all-web-ui/button';", 'console.log(Button);'].join('\n'),
+    'utf8',
   );
 
   const result = await Bun.build({
@@ -172,7 +166,7 @@ async function verifySubpathBundleIsolation(tempDir) {
     format: 'esm',
     external: ['react', 'react-dom', 'react/jsx-runtime'],
     minify: false,
-    write: false
+    write: false,
   });
 
   if (!result.success) {
@@ -185,7 +179,7 @@ async function verifySubpathBundleIsolation(tempDir) {
     'kui-calendar',
     'kui-dropdown-menu',
     'kui-metric-card',
-    'kui-tooltip'
+    'kui-tooltip',
   ];
   const leakedSignature = forbiddenSignatures.find((signature) => bundleText.includes(signature));
   if (leakedSignature) {
@@ -208,7 +202,7 @@ async function verifyReleaseVersion() {
 
   if (!accepted.has(tagName) && !accepted.has(releaseName)) {
     fail(
-      `release tag/name must match package version ${packageJson.version}; got tag=${tagName || '<empty>'} name=${releaseName || '<empty>'}`
+      `release tag/name must match package version ${packageJson.version}; got tag=${tagName || '<empty>'} name=${releaseName || '<empty>'}`,
     );
   }
 
@@ -220,8 +214,15 @@ async function verifyVersionNotPublished() {
   const registry = packageJson.publishConfig?.registry ?? 'https://npm.pkg.github.com';
   const result = await runCommand(
     'npm',
-    ['view', `${packageJson.name}@${packageJson.version}`, 'version', '--registry', registry, '--json'],
-    { cwd: repoRoot, allowFailure: true }
+    [
+      'view',
+      `${packageJson.name}@${packageJson.version}`,
+      'version',
+      '--registry',
+      registry,
+      '--json',
+    ],
+    { cwd: repoRoot, allowFailure: true },
   );
   const combinedOutput = `${result.stdout}\n${result.stderr}`;
 
@@ -230,7 +231,9 @@ async function verifyVersionNotPublished() {
   }
 
   if (/(E404|404|not found|No match found)/i.test(combinedOutput)) {
-    console.log(`[package-verify] version is not published (${packageJson.name}@${packageJson.version})`);
+    console.log(
+      `[package-verify] version is not published (${packageJson.name}@${packageJson.version})`,
+    );
     return;
   }
 
@@ -263,10 +266,12 @@ async function verifyCssContract(packageJson, failures) {
   }
 
   const manualCssEntries = packageJson.sideEffects.filter(
-    (entry) => entry !== cssSideEffectsGlob && entry.endsWith('.css')
+    (entry) => entry !== cssSideEffectsGlob && entry.endsWith('.css'),
   );
   if (manualCssEntries.length > 0) {
-    failures.push(`sideEffects must use the CSS glob instead of manual files: ${manualCssEntries.join(', ')}`);
+    failures.push(
+      `sideEffects must use the CSS glob instead of manual files: ${manualCssEntries.join(', ')}`,
+    );
   }
 
   const srcStylesDir = resolve(repoRoot, 'src', 'styles');
@@ -299,7 +304,7 @@ async function verifyManifestExports(packageJson, failures) {
     const expected = {
       types: `./dist/components/${componentKey}.d.ts`,
       import: `./dist/components/${componentKey}.js`,
-      default: `./dist/components/${componentKey}.js`
+      default: `./dist/components/${componentKey}.js`,
     };
 
     if (JSON.stringify(packageJson.exports?.[exportKey]) !== JSON.stringify(expected)) {
@@ -314,13 +319,15 @@ async function verifyManifestExports(packageJson, failures) {
 
 async function verifyDependencyContract(packageJson, failures) {
   const externalPackages = new Set();
-  const sourceFiles = (await collectFiles(resolve(repoRoot, 'src'))).filter((file) => /\.(ts|tsx)$/.test(file));
-  const importPattern = /\b(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\s+from\s*)?['"]([^'"]+)['"]/gs;
+  const sourceFiles = (await collectFiles(resolve(repoRoot, 'src'))).filter((file) =>
+    /\.(ts|tsx)$/.test(file),
+  );
+  const importPattern =
+    /\b(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\s+from\s*)?['"]([^'"]+)['"]/gs;
 
   for (const file of sourceFiles) {
     const text = await readFile(file, 'utf8');
-    let match;
-    while ((match = importPattern.exec(text)) !== null) {
+    for (const match of text.matchAll(importPattern)) {
       const specifier = match[1];
       if (specifier.startsWith('.') || specifier.startsWith('node:')) {
         continue;
@@ -376,16 +383,19 @@ async function verifyTreeShakingContract(packageJson, failures) {
 }
 
 async function verifyRelativeModuleSpecifiers(failures) {
-  const moduleFiles = (await collectFiles(distDir)).filter((file) => file.endsWith('.js') || file.endsWith('.d.ts'));
+  const moduleFiles = (await collectFiles(distDir)).filter(
+    (file) => file.endsWith('.js') || file.endsWith('.d.ts'),
+  );
   const relativeImportPattern = /\b(?:from\s*|import\s*)['"](\.\.?\/[^'"]+)['"]/g;
 
   for (const file of moduleFiles) {
     const text = await readFile(file, 'utf8');
-    let match;
-    while ((match = relativeImportPattern.exec(text)) !== null) {
+    for (const match of text.matchAll(relativeImportPattern)) {
       const specifier = match[1];
       if (!extname(specifier)) {
-        failures.push(`${normalizePath(relative(repoRoot, file))} has extensionless relative specifier ${specifier}`);
+        failures.push(
+          `${normalizePath(relative(repoRoot, file))} has extensionless relative specifier ${specifier}`,
+        );
       }
     }
   }
@@ -438,7 +448,7 @@ async function collectFiles(root) {
   for (const entry of entries) {
     const entryPath = resolve(root, entry.name);
     if (entry.isDirectory()) {
-      results.push(...await collectFiles(entryPath));
+      results.push(...(await collectFiles(entryPath)));
       continue;
     }
 
@@ -479,7 +489,7 @@ async function runCommand(command, args, options = {}) {
     const child = spawn(command, args, {
       cwd: options.cwd ?? repoRoot,
       env: process.env,
-      stdio: ['ignore', 'pipe', 'pipe']
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
     let stderr = '';
@@ -500,7 +510,9 @@ async function runCommand(command, args, options = {}) {
         return;
       }
 
-      rejectPromise(new Error(`${command} ${args.join(' ')} failed with exit code ${code}\n${stdout}${stderr}`));
+      rejectPromise(
+        new Error(`${command} ${args.join(' ')} failed with exit code ${code}\n${stdout}${stderr}`),
+      );
     });
   });
 }

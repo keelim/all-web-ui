@@ -1,8 +1,8 @@
 'use client';
 
+import { useTooltip } from '@astryxdesign/core/Tooltip';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { useTooltip } from '@astryxdesign/core/Tooltip';
 
 import { cn } from '../lib/cn';
 
@@ -60,15 +60,23 @@ function toAlignment(align: Align | undefined) {
 
 function getPart<T>(children: React.ReactNode, type: React.ComponentType<T>) {
   return React.Children.toArray(children).find(
-    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type
+    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type,
   );
 }
 
 export function TooltipProvider({ children, delayDuration }: TooltipProviderProps) {
-  return <TooltipDelayContext.Provider value={delayDuration}>{children}</TooltipDelayContext.Provider>;
+  return (
+    <TooltipDelayContext.Provider value={delayDuration}>{children}</TooltipDelayContext.Provider>
+  );
 }
 
-export function Tooltip({ children, open, defaultOpen, onOpenChange, delayDuration }: TooltipProps) {
+export function Tooltip({
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  delayDuration,
+}: TooltipProps) {
   const trigger = getPart(children, TooltipTrigger);
   const content = getPart(children, TooltipContent);
   const providerDelay = React.useContext(TooltipDelayContext);
@@ -101,11 +109,17 @@ export function Tooltip({ children, open, defaultOpen, onOpenChange, delayDurati
       React.cloneElement(triggerProps.children, {
         ref: (node: HTMLElement | null) => {
           tooltip.ref(node);
-          setRef((triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref, node);
+          setRef(
+            (triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref,
+            node,
+          );
         },
         'aria-describedby': tooltip.describedBy,
         'data-state': state,
-        className: cn((triggerProps.children.props as { className?: string }).className, triggerProps.className),
+        className: cn(
+          (triggerProps.children.props as { className?: string }).className,
+          triggerProps.className,
+        ),
       } as Partial<React.HTMLAttributes<HTMLElement>>)
     ) : (
       <button
@@ -125,20 +139,22 @@ export function Tooltip({ children, open, defaultOpen, onOpenChange, delayDurati
         <div
           className={cn(
             'rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md',
-            content.props.className
+            content.props.className,
           )}
           {...content.props}
         >
           {content.props.children}
         </div>,
-        { placement: toPlacement(content.props.side), alignment: toAlignment(content.props.align) }
+        { placement: toPlacement(content.props.side), alignment: toAlignment(content.props.align) },
       )
     : null;
 
   return (
     <>
       {triggerNode}
-      {tooltipNode && typeof document !== 'undefined' ? createPortal(tooltipNode, document.body) : tooltipNode}
+      {tooltipNode && typeof document !== 'undefined'
+        ? createPortal(tooltipNode, document.body)
+        : tooltipNode}
     </>
   );
 }
@@ -154,7 +170,7 @@ export const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTrigger
         {children}
       </button>
     );
-  }
+  },
 );
 TooltipTrigger.displayName = 'TooltipTrigger';
 
@@ -163,7 +179,7 @@ export const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentPro
     <div ref={ref} {...props}>
       {children}
     </div>
-  )
+  ),
 );
 TooltipContent.displayName = 'TooltipContent';
 

@@ -1,53 +1,48 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { CheckboxInput as AstryxCheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { CheckboxInput as AstryxCheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
-type AstryxCheckboxProps = React.ComponentPropsWithoutRef<
-  typeof AstryxCheckboxInput
->;
+type AstryxCheckboxProps = React.ComponentPropsWithoutRef<typeof AstryxCheckboxInput>;
 
 export type CheckboxProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "checked" | "defaultChecked" | "onChange" | "value" | "children"
+  'checked' | 'defaultChecked' | 'onChange' | 'value' | 'children'
 > & {
-  checked?: boolean | "indeterminate";
+  checked?: boolean | 'indeterminate';
   defaultChecked?: boolean;
-  onCheckedChange?: (checked: boolean | "indeterminate") => void;
+  onCheckedChange?: (checked: boolean | 'indeterminate') => void;
   children?: React.ReactNode;
 };
 
 function getCheckboxLabel({
   ariaLabel,
   children,
-  title
+  title,
 }: {
-  ariaLabel: CheckboxProps["aria-label"];
-  children: CheckboxProps["children"];
-  title: CheckboxProps["title"];
+  ariaLabel: CheckboxProps['aria-label'];
+  children: CheckboxProps['children'];
+  title: CheckboxProps['title'];
 }) {
-  if (typeof ariaLabel === "string" && ariaLabel.trim().length > 0) {
+  if (typeof ariaLabel === 'string' && ariaLabel.trim().length > 0) {
     return ariaLabel;
   }
 
-  if (typeof children === "string" || typeof children === "number") {
+  if (typeof children === 'string' || typeof children === 'number') {
     return String(children);
   }
 
-  if (typeof title === "string" && title.trim().length > 0) {
+  if (typeof title === 'string' && title.trim().length > 0) {
     return title;
   }
 
-  return "Checkbox";
+  return 'Checkbox';
 }
 
-function setForwardedRef<T>(
-  ref: React.ForwardedRef<T>,
-  value: T | null
-) {
-  if (typeof ref === "function") {
+function setForwardedRef<T>(ref: React.ForwardedRef<T>, value: T | null) {
+  if (typeof ref === 'function') {
     ref(value);
     return;
   }
@@ -57,19 +52,13 @@ function setForwardedRef<T>(
   }
 }
 
-function syncCheckboxState(
-  input: HTMLInputElement | null,
-  value: boolean | "indeterminate"
-) {
+function syncCheckboxState(input: HTMLInputElement | null, value: boolean | 'indeterminate') {
   if (!input) {
     return;
   }
 
-  input.indeterminate = value === "indeterminate";
-  input.setAttribute(
-    "aria-checked",
-    value === "indeterminate" ? "mixed" : String(value)
-  );
+  input.indeterminate = value === 'indeterminate';
+  input.setAttribute('aria-checked', value === 'indeterminate' ? 'mixed' : String(value));
 }
 
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
@@ -82,14 +71,14 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       onCheckedChange,
       children,
       title,
-      "aria-label": ariaLabel,
+      'aria-label': ariaLabel,
       ...props
     },
-    ref
+    ref,
   ) => {
-    const [uncontrolledChecked, setUncontrolledChecked] = React.useState<
-      boolean | "indeterminate"
-    >(defaultChecked);
+    const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean | 'indeterminate'>(
+      defaultChecked,
+    );
     const isControlled = checked !== undefined;
     const value = isControlled ? checked : uncontrolledChecked;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -99,7 +88,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         setForwardedRef(ref, node);
         syncCheckboxState(node, value);
       },
-      [ref, value]
+      [ref, value],
     );
 
     React.useLayoutEffect(() => {
@@ -110,13 +99,10 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       <AstryxCheckboxInput
         ref={setInputRef}
         label={getCheckboxLabel({ ariaLabel, children, title })}
-        isLabelHidden={typeof children !== "string" && typeof children !== "number"}
+        isLabelHidden={typeof children !== 'string' && typeof children !== 'number'}
         value={value}
         isDisabled={disabled}
-        className={cn(
-          "peer h-4 w-4 shrink-0 rounded-sm border border-primary",
-          className
-        )}
+        className={cn('peer h-4 w-4 shrink-0 rounded-sm border border-primary', className)}
         onChange={(nextChecked) => {
           if (!isControlled) {
             setUncontrolledChecked(nextChecked);
@@ -125,17 +111,12 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         }}
         {...(props as Omit<
           AstryxCheckboxProps,
-          | "label"
-          | "isLabelHidden"
-          | "value"
-          | "isDisabled"
-          | "className"
-          | "onChange"
+          'label' | 'isLabelHidden' | 'value' | 'isDisabled' | 'className' | 'onChange'
         >)}
       />
     );
-  }
+  },
 );
-Checkbox.displayName = "Checkbox";
+Checkbox.displayName = 'Checkbox';
 
 export { Checkbox };

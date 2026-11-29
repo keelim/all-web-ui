@@ -45,7 +45,11 @@
   --kui-color-flat: #c0c0c0;
 
   /* The single gradient the system allows — elevated panel on dark only. */
-  --kui-panel-elevated-bg: linear-gradient(180deg, rgb(34 34 34 / 0.96) 0%, rgb(15 15 15 / 0.99) 100%);
+  --kui-panel-elevated-bg: linear-gradient(
+    180deg,
+    rgb(34 34 34 / 0.96) 0%,
+    rgb(15 15 15 / 0.99) 100%
+  );
   --kui-metric-card-bg: linear-gradient(
     180deg,
     color-mix(in srgb, var(--kui-color-accent) 8%, transparent) 0%,
@@ -65,7 +69,9 @@
   --kui-shadow-soft: 0 12px 32px rgb(0 0 0 / 0.35);
   --kui-shadow-panel: 0 16px 40px rgb(0 0 0 / 0.55);
 
-  --font-sans: 'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-sans:
+    'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   --font-display: 'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, sans-serif;
   --font-numeric: 'JetBrains Mono', 'SF Mono', ui-monospace, 'Roboto Mono', monospace;

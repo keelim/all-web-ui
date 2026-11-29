@@ -1,8 +1,8 @@
 'use client';
 
+import { usePopover } from '@astryxdesign/core/Popover';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { usePopover } from '@astryxdesign/core/Popover';
 
 import { cn } from '../lib/cn';
 
@@ -47,7 +47,7 @@ function toPlacement(side: Side | undefined) {
 
 function getPart<T>(children: React.ReactNode, type: React.ComponentType<T>) {
   return React.Children.toArray(children).find(
-    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type
+    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type,
   );
 }
 
@@ -83,9 +83,10 @@ const Popover = ({ children, open, defaultOpen, onOpenChange, modal }: PopoverPr
         popover.hide();
       }
     },
-    [onOpenChange, open, popover]
+    [onOpenChange, open, popover],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally runs once on mount for defaultOpen
   React.useEffect(() => {
     if (defaultOpen) {
       setOpenState(true);
@@ -114,7 +115,10 @@ const Popover = ({ children, open, defaultOpen, onOpenChange, modal }: PopoverPr
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
-      if (target && (triggerRef.current?.contains(target) || contentRef.current?.contains(target))) {
+      if (
+        target &&
+        (triggerRef.current?.contains(target) || contentRef.current?.contains(target))
+      ) {
         return;
       }
       close();
@@ -146,12 +150,18 @@ const Popover = ({ children, open, defaultOpen, onOpenChange, modal }: PopoverPr
         ref: (node: HTMLElement | null) => {
           triggerRef.current = node;
           popover.triggerRef(node);
-          setRef((triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref, node);
+          setRef(
+            (triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref,
+            node,
+          );
         },
         ...popover.triggerProps,
         onClick: onTriggerClick,
         'data-state': state,
-        className: cn((triggerProps.children.props as { className?: string }).className, triggerProps.className),
+        className: cn(
+          (triggerProps.children.props as { className?: string }).className,
+          triggerProps.className,
+        ),
       } as Partial<React.HTMLAttributes<HTMLElement>>)
     ) : (
       <button
@@ -168,24 +178,30 @@ const Popover = ({ children, open, defaultOpen, onOpenChange, modal }: PopoverPr
       />
     );
 
-  const popoverNode = isOpen && content
-    ? popover.render(
-        <div
-          ref={contentRef}
-          data-state={state}
-          className={cn('w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md', content.props.className)}
-          {...content.props}
-        >
-          {content.props.children}
-        </div>,
-        { placement: toPlacement(content.props.side), alignment: content.props.align }
-      )
-    : null;
+  const popoverNode =
+    isOpen && content
+      ? popover.render(
+          <div
+            ref={contentRef}
+            data-state={state}
+            className={cn(
+              'w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md',
+              content.props.className,
+            )}
+            {...content.props}
+          >
+            {content.props.children}
+          </div>,
+          { placement: toPlacement(content.props.side), alignment: content.props.align },
+        )
+      : null;
 
   return (
     <>
       {triggerNode}
-      {popoverNode && typeof document !== 'undefined' ? createPortal(popoverNode, document.body) : popoverNode}
+      {popoverNode && typeof document !== 'undefined'
+        ? createPortal(popoverNode, document.body)
+        : popoverNode}
     </>
   );
 };
@@ -201,11 +217,13 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 PopoverTrigger.displayName = 'PopoverTrigger';
 
-const PopoverAnchor = React.forwardRef<HTMLDivElement, PopoverAnchorProps>((props, ref) => <div ref={ref} {...props} />);
+const PopoverAnchor = React.forwardRef<HTMLDivElement, PopoverAnchorProps>((props, ref) => (
+  <div ref={ref} {...props} />
+));
 PopoverAnchor.displayName = 'PopoverAnchor';
 
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
@@ -213,8 +231,8 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
     <div ref={ref} {...props}>
       {children}
     </div>
-  )
+  ),
 );
 PopoverContent.displayName = 'PopoverContent';
 
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger };

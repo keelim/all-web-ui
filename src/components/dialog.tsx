@@ -1,8 +1,8 @@
 'use client';
 
-import * as React from 'react';
 import { IconButton as AstryxIconButton } from '@astryxdesign/core/IconButton';
 import { X } from 'lucide-react';
+import * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -71,12 +71,12 @@ function Dialog({ children, defaultOpen = false, onOpenChange, open }: DialogPro
         window.requestAnimationFrame(() => triggerRef.current?.focus());
       }
     },
-    [onOpenChange, open]
+    [onOpenChange, open],
   );
 
   const contextValue = React.useMemo(
     () => ({ contentId, descriptionId, open: isOpen, setOpen, titleId, triggerRef }),
-    [contentId, descriptionId, isOpen, setOpen, titleId]
+    [contentId, descriptionId, isOpen, setOpen, titleId],
   );
 
   return <DialogContext.Provider value={contextValue}>{children}</DialogContext.Provider>;
@@ -109,11 +109,14 @@ const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>(
     if (asChild) {
       const child = React.Children.only(children) as React.ReactElement;
 
-      return React.cloneElement(child as React.ReactElement<any>, {
-        ...props,
-        ...triggerProps,
-        ref: setRefs,
-      } as any);
+      return React.cloneElement(
+        child as React.ReactElement<any>,
+        {
+          ...props,
+          ...triggerProps,
+          ref: setRefs,
+        } as any,
+      );
     }
 
     return (
@@ -121,42 +124,46 @@ const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 
 function DialogPortal({ children }: DialogPortalProps) {
   return <>{children}</>;
 }
 
-const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
-  function DialogClose({ asChild, children, onClick, type = 'button', ...props }, ref) {
-    const context = useDialogContext('DialogClose');
-    const closeProps = {
-      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) {
-          context.setOpen(false);
-        }
-      },
-    };
+const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(function DialogClose(
+  { asChild, children, onClick, type = 'button', ...props },
+  ref,
+) {
+  const context = useDialogContext('DialogClose');
+  const closeProps = {
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) {
+        context.setOpen(false);
+      }
+    },
+  };
 
-    if (asChild) {
-      const child = React.Children.only(children) as React.ReactElement;
+  if (asChild) {
+    const child = React.Children.only(children) as React.ReactElement;
 
-      return React.cloneElement(child as React.ReactElement<any>, {
+    return React.cloneElement(
+      child as React.ReactElement<any>,
+      {
         ...props,
         ...closeProps,
         ref,
-      } as any);
-    }
-
-    return (
-      <button ref={ref} type={type} {...props} {...closeProps}>
-        {children}
-      </button>
+      } as any,
     );
   }
-);
+
+  return (
+    <button ref={ref} type={type} {...props} {...closeProps}>
+      {children}
+    </button>
+  );
+});
 
 const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps>(
   ({ className, ...props }, ref) => (
@@ -165,11 +172,11 @@ const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps>(
       data-state="open"
       className={cn(
         'fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 DialogOverlay.displayName = 'DialogOverlay';
 
@@ -213,14 +220,14 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           role="dialog"
           aria-modal="true"
           aria-labelledby={
-            props['aria-label'] ? undefined : props['aria-labelledby'] ?? context.titleId
+            props['aria-label'] ? undefined : (props['aria-labelledby'] ?? context.titleId)
           }
           aria-describedby={
             props['aria-describedby'] ?? (hasDescription ? context.descriptionId : undefined)
           }
           className={cn(
             'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg',
-            className
+            className,
           )}
           data-state="open"
           {...props}
@@ -241,7 +248,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         </div>
       </DialogPortal>
     );
-  }
+  },
 );
 DialogContent.displayName = 'DialogContent';
 
@@ -270,7 +277,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
         {...props}
       />
     );
-  }
+  },
 );
 DialogTitle.displayName = 'DialogTitle';
 
@@ -286,7 +293,7 @@ const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescripti
         {...props}
       />
     );
-  }
+  },
 );
 DialogDescription.displayName = 'DialogDescription';
 
@@ -302,13 +309,13 @@ function hasAccessibleDialogChild(children: React.ReactNode, target: React.Eleme
 
 export {
   Dialog,
-  DialogPortal,
-  DialogOverlay,
   DialogClose,
-  DialogTrigger,
   DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
 };

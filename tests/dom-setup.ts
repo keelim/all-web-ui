@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
-  url: 'http://localhost/'
+  url: 'http://localhost/',
 });
 
 Object.assign(globalThis, {
@@ -27,7 +27,7 @@ Object.assign(globalThis, {
   MouseEvent: dom.window.MouseEvent,
   getComputedStyle: dom.window.getComputedStyle,
   requestAnimationFrame: (callback: FrameRequestCallback) => setTimeout(callback, 0),
-  cancelAnimationFrame: (id: number) => clearTimeout(id)
+  cancelAnimationFrame: (id: number) => clearTimeout(id),
 });
 
 class TestPointerEvent extends dom.window.MouseEvent {
@@ -50,7 +50,7 @@ class TestIntersectionObserver {
 Object.assign(globalThis, {
   PointerEvent: TestPointerEvent,
   ResizeObserver: TestResizeObserver,
-  IntersectionObserver: TestIntersectionObserver
+  IntersectionObserver: TestIntersectionObserver,
 });
 Object.assign(dom.window, {
   Event: dom.window.Event,
@@ -61,24 +61,24 @@ Object.assign(dom.window, {
   HTMLInputElement: dom.window.HTMLInputElement,
   HTMLTextAreaElement: dom.window.HTMLTextAreaElement,
   ResizeObserver: TestResizeObserver,
-  IntersectionObserver: TestIntersectionObserver
+  IntersectionObserver: TestIntersectionObserver,
 });
 
 Object.defineProperty(dom.window.HTMLElement.prototype, 'scrollIntoView', {
   configurable: true,
-  value() {}
+  value() {},
 });
 Object.defineProperty(dom.window.HTMLElement.prototype, 'hasPointerCapture', {
   configurable: true,
   value() {
     return false;
-  }
+  },
 });
 Object.defineProperty(dom.window.HTMLElement.prototype, 'setPointerCapture', {
   configurable: true,
-  value() {}
+  value() {},
 });
 Object.defineProperty(dom.window.HTMLElement.prototype, 'releasePointerCapture', {
   configurable: true,
-  value() {}
+  value() {},
 });

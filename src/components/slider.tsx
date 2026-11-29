@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
+import { Slider as AstryxSlider } from '@astryxdesign/core/Slider';
+import * as React from 'react';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 export type SliderProps = React.HTMLAttributes<HTMLDivElement> & {
   value?: number[];
@@ -11,11 +11,11 @@ export type SliderProps = React.HTMLAttributes<HTMLDivElement> & {
   onValueChange?: (value: number[]) => void;
   onValueCommit?: (value: number[]) => void;
   thumbLabels?: string[];
-  "aria-label"?: string;
+  'aria-label'?: string;
   disabled?: boolean;
   max?: number;
   min?: number;
-  orientation?: "horizontal" | "vertical";
+  orientation?: 'horizontal' | 'vertical';
   step?: number;
 };
 
@@ -34,11 +34,8 @@ function toRangeValue(value: number[]): [number, number] {
   return [start, end];
 }
 
-function setForwardedRef<T>(
-  ref: React.ForwardedRef<T>,
-  value: T | null
-) {
-  if (typeof ref === "function") {
+function setForwardedRef<T>(ref: React.ForwardedRef<T>, value: T | null) {
+  if (typeof ref === 'function') {
     ref(value);
     return;
   }
@@ -48,10 +45,7 @@ function setForwardedRef<T>(
   }
 }
 
-function syncSliderThumbLabels(
-  root: HTMLDivElement | null,
-  thumbLabels: string[] | undefined
-) {
+function syncSliderThumbLabels(root: HTMLDivElement | null, thumbLabels: string[] | undefined) {
   if (!root || !thumbLabels?.length) {
     return;
   }
@@ -59,7 +53,7 @@ function syncSliderThumbLabels(
   const thumbs = root.querySelectorAll<HTMLElement>('[role="slider"]');
   thumbLabels.forEach((thumbLabel, index) => {
     if (thumbLabel) {
-      thumbs[index]?.setAttribute("aria-label", thumbLabel);
+      thumbs[index]?.setAttribute('aria-label', thumbLabel);
     }
   });
 }
@@ -74,18 +68,16 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       onValueCommit,
       thumbLabels,
       disabled,
-      "aria-label": ariaLabel,
+      'aria-label': ariaLabel,
       ...props
     },
-    ref
+    ref,
   ) => {
-    const [uncontrolledValue, setUncontrolledValue] = React.useState(
-      toSliderArray(defaultValue)
-    );
+    const [uncontrolledValue, setUncontrolledValue] = React.useState(toSliderArray(defaultValue));
     const isControlled = value !== undefined;
     const currentValue = toSliderArray(isControlled ? value : uncontrolledValue);
     const isRange = currentValue.length > 1;
-    const label = ariaLabel ?? (!isRange ? thumbLabels?.[0] : undefined) ?? "Slider";
+    const label = ariaLabel ?? (!isRange ? thumbLabels?.[0] : undefined) ?? 'Slider';
     const sliderRef = React.useRef<HTMLDivElement | null>(null);
     const setSliderRef = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -93,9 +85,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         setForwardedRef(ref, node);
         syncSliderThumbLabels(node, thumbLabels);
       },
-      [ref, thumbLabels]
+      [ref, thumbLabels],
     );
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-sync thumb labels when slider value changes
     React.useLayoutEffect(() => {
       syncSliderThumbLabels(sliderRef.current, thumbLabels);
     }, [thumbLabels, currentValue]);
@@ -106,10 +99,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       label,
       isLabelHidden: true,
       isDisabled: disabled,
-      className: cn(
-        "relative flex w-full touch-none select-none items-center",
-        className
-      )
+      className: cn('relative flex w-full touch-none select-none items-center', className),
     };
 
     if (currentValue.length > 1) {
@@ -149,8 +139,8 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         }}
       />
     );
-  }
+  },
 );
-Slider.displayName = "Slider";
+Slider.displayName = 'Slider';
 
 export { Slider };

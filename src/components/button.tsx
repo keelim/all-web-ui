@@ -1,6 +1,6 @@
-import * as React from 'react';
 import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 import { cn } from '../lib/cn';
 
 export const buttonVariants = cva('kui-button', {
@@ -13,20 +13,20 @@ export const buttonVariants = cva('kui-button', {
       outline: 'kui-button--secondary',
       secondary: 'kui-button--secondary',
       ghost: 'kui-button--ghost',
-      link: 'kui-button--ghost'
+      link: 'kui-button--ghost',
     },
     size: {
       default: 'kui-button--md',
       md: 'kui-button--md',
       sm: 'kui-button--sm',
       lg: 'kui-button--lg',
-      icon: 'kui-button--sm'
-    }
+      icon: 'kui-button--sm',
+    },
   },
   defaultVariants: {
     variant: 'default',
-    size: 'default'
-  }
+    size: 'default',
+  },
 });
 
 export interface ButtonProps
@@ -69,7 +69,7 @@ function toAstryxSize(size: ButtonProps['size']): AstryxButtonSize {
 function getButtonLabel({
   ariaLabel,
   children,
-  title
+  title,
 }: {
   ariaLabel: ButtonProps['aria-label'];
   children: ButtonProps['children'];
@@ -103,7 +103,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     'aria-label': ariaLabel,
     ...props
   },
-  ref
+  ref,
 ) {
   const classNames = cn(buttonVariants({ variant, size }), className);
 

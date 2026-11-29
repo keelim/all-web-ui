@@ -89,7 +89,9 @@ export type PayloadSchema = {
   optional?: Record<string, PayloadPrimitiveType>;
 };
 
-export type TelemetryEventSchemaMap<TType extends string = string> = Readonly<Record<TType, PayloadSchema>>;
+export type TelemetryEventSchemaMap<TType extends string = string> = Readonly<
+  Record<TType, PayloadSchema>
+>;
 
 export type TelemetryValidationOptions<TType extends string = TelemetryEventType> = {
   schemas?: TelemetryEventSchemaMap<TType>;
@@ -104,42 +106,42 @@ export type TelemetryEmitterOptions<TType extends string = TelemetryEventType> =
 
 export const telemetryEventSchemas = {
   'tool.entry': {
-    required: { toolId: 'string', source: 'string' }
+    required: { toolId: 'string', source: 'string' },
   },
   'tool.complete': {
     required: { toolId: 'string' },
-    optional: { outcome: 'string' }
+    optional: { outcome: 'string' },
   },
   'onboarding.tour.started': {
     required: { tourId: 'string' },
-    optional: { surface: 'string' }
+    optional: { surface: 'string' },
   },
   'onboarding.step.viewed': {
-    required: { tourId: 'string', stepId: 'string', stepIndex: 'number' }
+    required: { tourId: 'string', stepId: 'string', stepIndex: 'number' },
   },
   'onboarding.tour.dismissed': {
     required: { tourId: 'string' },
-    optional: { reason: 'string' }
-  }
+    optional: { reason: 'string' },
+  },
 } as const satisfies TelemetryEventSchemaMap<TelemetryEventType>;
 
 export const noopTelemetrySink: TelemetrySink = Object.freeze({
   enabled: false,
-  emit: () => undefined
+  emit: () => undefined,
 });
 
 export function createTelemetrySchema<const TExtensionType extends string>(
-  extensionSchemas: TelemetryEventSchemaMap<TExtensionType>
+  extensionSchemas: TelemetryEventSchemaMap<TExtensionType>,
 ): TelemetryEventSchemaMap<TelemetryEventType | TExtensionType> {
   return Object.freeze({
     ...telemetryEventSchemas,
-    ...extensionSchemas
+    ...extensionSchemas,
   }) as TelemetryEventSchemaMap<TelemetryEventType | TExtensionType>;
 }
 
 export function defineTelemetryEvent<TType extends string = TelemetryEventType>(
   event: TelemetryEventInput<TType>,
-  options: TelemetryValidationOptions<TType> = {}
+  options: TelemetryValidationOptions<TType> = {},
 ): TelemetryEvent<TType> {
   const validated = validateTelemetryEvent(event, options);
   if (!validated.ok) {
@@ -150,7 +152,7 @@ export function defineTelemetryEvent<TType extends string = TelemetryEventType>(
 
 export function validateTelemetryEvent<TType extends string = TelemetryEventType>(
   input: unknown,
-  options: TelemetryValidationOptions<TType> = {}
+  options: TelemetryValidationOptions<TType> = {},
 ): TelemetryValidationResult<TType> {
   const errors: string[] = [];
   const schemas = getTelemetrySchemas(options.schemas);
@@ -190,8 +192,8 @@ export function validateTelemetryEvent<TType extends string = TelemetryEventType
       version: telemetryEventVersion,
       payload: sanitizedPayload as TelemetryPayloadFor<TType>,
       ...(sanitizedContext !== undefined ? { context: sanitizedContext } : {}),
-      ...(typeof occurredAt === 'string' ? { occurredAt } : {})
-    }
+      ...(typeof occurredAt === 'string' ? { occurredAt } : {}),
+    },
   };
 }
 
@@ -203,7 +205,7 @@ export function createTelemetryEmitter<TType extends string = TelemetryEventType
   optIn = false,
   isEnabled,
   sink = noopTelemetrySink as TelemetrySink<TType>,
-  schemas
+  schemas,
 }: TelemetryEmitterOptions<TType> = {}) {
   return {
     emit(event: TelemetryEventInput<TType>): MaybePromise<TelemetryEmitResult> {
@@ -226,12 +228,12 @@ export function createTelemetryEmitter<TType extends string = TelemetryEventType
       } catch (error) {
         return { emitted: false, reason: 'sink-error', error };
       }
-    }
+    },
   };
 }
 
 function getTelemetrySchemas<TType extends string>(
-  schemas?: TelemetryEventSchemaMap<TType>
+  schemas?: TelemetryEventSchemaMap<TType>,
 ): TelemetryEventSchemaMap<string> {
   return (schemas ?? telemetryEventSchemas) as TelemetryEventSchemaMap<string>;
 }
@@ -245,13 +247,13 @@ function validatePayload(
   type: string,
   payload: Record<string, unknown>,
   schemas: TelemetryEventSchemaMap<string>,
-  errors: string[]
+  errors: string[],
 ) {
   const schema = schemas[type];
   const sanitized: Record<string, unknown> = {};
   const allowedKeys = new Set([
     ...Object.keys(schema.required),
-    ...Object.keys(schema.optional ?? {})
+    ...Object.keys(schema.optional ?? {}),
   ]);
 
   for (const key of Object.keys(payload)) {
@@ -316,9 +318,9 @@ function validateContext(context: unknown, errors: string[]) {
 
 function isTelemetryEventType(
   value: unknown,
-  schemas: TelemetryEventSchemaMap<string>
+  schemas: TelemetryEventSchemaMap<string>,
 ): value is string {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(schemas, value);
+  return typeof value === 'string' && Object.hasOwn(schemas, value);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

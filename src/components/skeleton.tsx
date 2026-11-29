@@ -1,16 +1,13 @@
-import { Skeleton as AstryxSkeleton } from "@astryxdesign/core/Skeleton"
-import { cn } from "../lib/cn"
+import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
+import { cn } from '../lib/cn';
 
-function Skeleton({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <AstryxSkeleton
-      className={cn("animate-pulse rounded-md bg-muted", className)}
-      {...(props as Omit<React.ComponentProps<typeof AstryxSkeleton>, "className">)}
+      className={cn('animate-pulse rounded-md bg-muted', className)}
+      {...(props as Omit<React.ComponentProps<typeof AstryxSkeleton>, 'className'>)}
     />
-  )
+  );
 }
 
-export { Skeleton }
+export { Skeleton };

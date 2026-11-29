@@ -14,7 +14,7 @@
 // `unknownIdentifiers` (informational) but do NOT fail --check, to keep the gate
 // stable against legitimate sub-component exports.
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,14 +32,15 @@ function parseManifest() {
   const text = readFileSync(join(REPO_ROOT, 'src', 'manifest.ts'), 'utf8');
   const entries = [];
   const re = /name:\s*'([^']+)'\s*,\s*exportPath:\s*'([^']+)'\s*,\s*lifecycle:\s*'([^']+)'/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
+  for (const m of text.matchAll(re)) {
     entries.push({ name: m[1], exportPath: m[2], lifecycle: m[3] });
   }
   const names = new Set(entries.map((e) => e.name));
   // subpath suffix after the package name, e.g. '@keelim/all-web-ui/badge' -> 'badge'
   const subpaths = new Set(
-    entries.map((e) => e.exportPath.startsWith(`${PKG}/`) ? e.exportPath.slice(PKG.length + 1) : '')
+    entries.map((e) =>
+      e.exportPath.startsWith(`${PKG}/`) ? e.exportPath.slice(PKG.length + 1) : '',
+    ),
   );
   subpaths.delete('');
   return { names, subpaths, entries };
@@ -53,8 +54,7 @@ function parseBarrelExports() {
   const text = readFileSync(join(REPO_ROOT, 'src', 'index.ts'), 'utf8');
   const ids = new Set();
   const blockRe = /export\s*\{([^}]*)\}\s*from/gs;
-  let m;
-  while ((m = blockRe.exec(text)) !== null) {
+  for (const m of text.matchAll(blockRe)) {
     for (const raw of m[1].split(',')) {
       let id = raw.trim();
       if (!id) continue;
@@ -68,7 +68,15 @@ function parseBarrelExports() {
   return ids;
 }
 
-const IGNORE_DIRS = new Set(['node_modules', '.next', 'dist', '.git', '.turbo', 'coverage', 'build']);
+const IGNORE_DIRS = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  '.turbo',
+  'coverage',
+  'build',
+]);
 
 /**
  * Recursively collect .ts/.tsx files under a directory (bounded, skips build dirs).
@@ -111,9 +119,12 @@ function findConsumerImports(consumerDir) {
   const unique = [...new Set(files)];
   const importRe = new RegExp(
     `import\\s+(?:type\\s+)?(?:\\{([^}]*)\\}|[A-Za-z0-9_$]+|\\*\\s+as\\s+[A-Za-z0-9_$]+)?\\s*(?:,\\s*\\{([^}]*)\\})?\\s*from\\s*['"]${PKG.replace(/[/\\]/g, '\\$&')}([^'"]*)['"]`,
-    'g'
+    'g',
   );
-  const sideEffectRe = new RegExp(`import\\s*['"]${PKG.replace(/[/\\]/g, '\\$&')}([^'"]*)['"]`, 'g');
+  const sideEffectRe = new RegExp(
+    `import\\s*['"]${PKG.replace(/[/\\]/g, '\\$&')}([^'"]*)['"]`,
+    'g',
+  );
   const imports = [];
   for (const file of unique) {
     let text;
@@ -123,16 +134,20 @@ function findConsumerImports(consumerDir) {
       continue;
     }
     if (!text.includes(PKG)) continue;
-    let m;
-    while ((m = importRe.exec(text)) !== null) {
+    for (const m of text.matchAll(importRe)) {
       const subpath = (m[3] || '').replace(/^\//, '');
       const idents = `${m[1] || ''},${m[2] || ''}`
         .split(',')
-        .map((s) => s.replace(/^type\s+/, '').replace(/\bas\b.*$/, '').trim())
+        .map((s) =>
+          s
+            .replace(/^type\s+/, '')
+            .replace(/\bas\b.*$/, '')
+            .trim(),
+        )
         .filter(Boolean);
       imports.push({ subpath, identifiers: idents });
     }
-    while ((m = sideEffectRe.exec(text)) !== null) {
+    for (const m of text.matchAll(sideEffectRe)) {
       imports.push({ subpath: (m[1] || '').replace(/^\//, ''), identifiers: [] });
     }
   }
@@ -147,7 +162,7 @@ function main() {
 
   const consumers = {
     'keelim-vercel': join(WORKSPACE_ROOT, 'keelim-vercel'),
-    'rich/web': join(WORKSPACE_ROOT, 'rich', 'web')
+    'rich/web': join(WORKSPACE_ROOT, 'rich', 'web'),
   };
 
   /** @type {Record<string, Record<string, number>>} */
@@ -184,7 +199,9 @@ function main() {
         matrix[id] ??= {};
         matrix[id][consumer] = (matrix[id][consumer] || 0) + 1;
         if (!known.has(id)) {
-          (unknownIdentifiers[consumer] ??= []).push(id);
+          const list = unknownIdentifiers[consumer] ?? [];
+          list.push(id);
+          unknownIdentifiers[consumer] = list;
         }
       }
     }
@@ -200,7 +217,7 @@ function main() {
     matrix,
     unknownIdentifiers,
     styleImports,
-    subpathDrift
+    subpathDrift,
   };
 
   const outDir = join(REPO_ROOT, 'dist');
@@ -209,7 +226,9 @@ function main() {
   writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 
   const usedComponents = Object.keys(matrix).length;
-  console.log(`[usage-matrix] manifest=${names.size} barrel=${barrelExports.size} usedIdentifiers=${usedComponents}`);
+  console.log(
+    `[usage-matrix] manifest=${names.size} barrel=${barrelExports.size} usedIdentifiers=${usedComponents}`,
+  );
   if (missingConsumers.length) {
     console.log(`[usage-matrix] consumers not found (skipped): ${missingConsumers.join(', ')}`);
   }

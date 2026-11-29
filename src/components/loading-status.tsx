@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Spinner as AstryxSpinner } from '@astryxdesign/core/Spinner';
+import type * as React from 'react';
 
 import { cn } from '../lib/cn';
 

@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { EmptyState as AstryxEmptyState } from '@astryxdesign/core/EmptyState';
+import type * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -14,7 +14,10 @@ export function EmptyState({ className, title, description, ...props }: EmptySta
       title={title ?? description}
       description={title ? description : undefined}
       className={cn('kui-empty-state', className)}
-      {...(props as Omit<React.ComponentProps<typeof AstryxEmptyState>, 'title' | 'description' | 'className'>)}
+      {...(props as Omit<
+        React.ComponentProps<typeof AstryxEmptyState>,
+        'title' | 'description' | 'className'
+      >)}
     />
   );
 }

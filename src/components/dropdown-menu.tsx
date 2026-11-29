@@ -1,8 +1,8 @@
 'use client';
 
-import * as React from 'react';
 import { Text as AstryxText } from '@astryxdesign/core/Text';
 import { Check, ChevronRight, Circle } from 'lucide-react';
+import * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -52,8 +52,8 @@ function focusMenuItem(currentTarget: HTMLElement, direction: 'first' | 'next' |
   const menu = currentTarget.closest('[role="menu"]') ?? document.querySelector('[role="menu"]');
   const items = Array.from(
     menu?.querySelectorAll<HTMLElement>(
-      '[role^="menuitem"]:not([aria-disabled="true"]):not([disabled])'
-    ) ?? []
+      '[role^="menuitem"]:not([aria-disabled="true"]):not([disabled])',
+    ) ?? [],
   );
 
   if (items.length === 0) {
@@ -132,7 +132,7 @@ export function DropdownMenu({
       }
       onOpenChange?.(nextOpen);
     },
-    [onOpenChange, open]
+    [onOpenChange, open],
   );
 
   return (
@@ -142,76 +142,84 @@ export function DropdownMenu({
   );
 }
 
-export const DropdownMenuTrigger = React.forwardRef<
-  HTMLButtonElement,
-  DropdownMenuTriggerProps
->(function DropdownMenuTrigger(
-  { asChild, children, className, onClick, onKeyDown, onPointerDown, type = 'button', ...props },
-  ref
-) {
-  const context = useDropdownMenuContext('DropdownMenuTrigger');
+export const DropdownMenuTrigger = React.forwardRef<HTMLButtonElement, DropdownMenuTriggerProps>(
+  function DropdownMenuTrigger(
+    { asChild, children, className, onClick, onKeyDown, onPointerDown, type = 'button', ...props },
+    ref,
+  ) {
+    const context = useDropdownMenuContext('DropdownMenuTrigger');
 
-  const triggerProps = {
-    'aria-expanded': context.open,
-    'aria-haspopup': 'menu' as const,
-    className,
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
-      if (!event.defaultPrevented) {
-        context.setOpen(true);
-      }
-    },
-    onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
-      onKeyDown?.(event);
-      if (event.defaultPrevented) {
-        return;
-      }
+    const triggerProps = {
+      'aria-expanded': context.open,
+      'aria-haspopup': 'menu' as const,
+      className,
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          context.setOpen(true);
+        }
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) {
+          return;
+        }
 
-      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        context.setOpen(true);
-        focusMenuItem(event.currentTarget, 'first');
-      } else if (event.key === 'Escape') {
-        context.setOpen(false);
-      }
-    },
-    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-      onPointerDown?.(event);
-      if (!event.defaultPrevented) {
-        context.setOpen(true);
-      }
-    },
-  };
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          context.setOpen(true);
+          focusMenuItem(event.currentTarget, 'first');
+        } else if (event.key === 'Escape') {
+          context.setOpen(false);
+        }
+      },
+      onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+        onPointerDown?.(event);
+        if (!event.defaultPrevented) {
+          context.setOpen(true);
+        }
+      },
+    };
 
-  if (asChild) {
-    const child = React.Children.only(children) as React.ReactElement<{ className?: string }>;
+    if (asChild) {
+      const child = React.Children.only(children) as React.ReactElement<{ className?: string }>;
 
-    return React.cloneElement(child as React.ReactElement<any>, {
-      ...props,
-      ...triggerProps,
-      className: cn(child.props.className, className),
-      ref,
-    } as any);
-  }
+      return React.cloneElement(
+        child as React.ReactElement<any>,
+        {
+          ...props,
+          ...triggerProps,
+          className: cn(child.props.className, className),
+          ref,
+        } as any,
+      );
+    }
 
-  return (
-    <button ref={ref} type={type} {...props} {...triggerProps}>
-      {children}
-    </button>
-  );
-});
+    return (
+      <button ref={ref} type={type} {...props} {...triggerProps}>
+        {children}
+      </button>
+    );
+  },
+);
 
 export const DropdownMenuGroup = React.forwardRef<HTMLDivElement, DropdownMenuGroupProps>(
   function DropdownMenuGroup(props, ref) {
+    // biome-ignore lint/a11y/useSemanticElements: ARIA menu group uses div
     return <div ref={ref} role="group" {...props} />;
-  }
+  },
 );
 
 export function DropdownMenuPortal({ children }: DropdownMenuPortalProps) {
   return <>{children}</>;
 }
 
-export function DropdownMenuSub({ children, defaultOpen = false, onOpenChange, open }: DropdownMenuSubProps) {
+export function DropdownMenuSub({
+  children,
+  defaultOpen = false,
+  onOpenChange,
+  open,
+}: DropdownMenuSubProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isOpen = open ?? uncontrolledOpen;
 
@@ -222,7 +230,7 @@ export function DropdownMenuSub({ children, defaultOpen = false, onOpenChange, o
       }
       onOpenChange?.(nextOpen);
     },
-    [onOpenChange, open]
+    [onOpenChange, open],
   );
 
   return (
@@ -240,6 +248,7 @@ export function DropdownMenuRadioGroup({
 }: DropdownMenuRadioGroupProps) {
   return (
     <DropdownMenuRadioGroupContext.Provider value={{ onValueChange, value }}>
+      {/* biome-ignore lint/a11y/useSemanticElements: ARIA menu radio group uses div */}
       <div role="group" {...props}>
         {children}
       </div>
@@ -247,148 +256,148 @@ export function DropdownMenuRadioGroup({
   );
 }
 
-export const DropdownMenuSubTrigger = React.forwardRef<
-  HTMLDivElement,
-  DropdownMenuSubTriggerProps
->(function DropdownMenuSubTrigger(
-  { className, disabled, inset, children, onClick, onKeyDown, ...props },
-  ref
-) {
-  const context = useDropdownMenuSubContext('DropdownMenuSubTrigger');
+export const DropdownMenuSubTrigger = React.forwardRef<HTMLDivElement, DropdownMenuSubTriggerProps>(
+  function DropdownMenuSubTrigger(
+    { className, disabled, inset, children, onClick, onKeyDown, ...props },
+    ref,
+  ) {
+    const context = useDropdownMenuSubContext('DropdownMenuSubTrigger');
 
-  return (
-    <AstryxTextRuntime
-      ref={ref}
-      as="div"
-      role="menuitem"
-      aria-disabled={disabled ? 'true' : undefined}
-      aria-haspopup="menu"
-      data-state={context.open ? 'open' : 'closed'}
-      tabIndex={disabled ? undefined : -1}
-      className={cn(
-        'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[state=open]:bg-accent',
-        inset && 'pl-8',
-        disabled && 'pointer-events-none opacity-50',
-        className
-      )}
-      onClick={(event: React.MouseEvent<HTMLDivElement>) => {
-        onClick?.(event);
-        if (!event.defaultPrevented && !disabled) {
-          context.setOpen(true);
-        }
-      }}
-      onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented || disabled) {
+    return (
+      <AstryxTextRuntime
+        ref={ref}
+        as="div"
+        role="menuitem"
+        aria-disabled={disabled ? 'true' : undefined}
+        aria-haspopup="menu"
+        data-state={context.open ? 'open' : 'closed'}
+        tabIndex={disabled ? undefined : -1}
+        className={cn(
+          'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[state=open]:bg-accent',
+          inset && 'pl-8',
+          disabled && 'pointer-events-none opacity-50',
+          className,
+        )}
+        onClick={(event: React.MouseEvent<HTMLDivElement>) => {
+          onClick?.(event);
+          if (!event.defaultPrevented && !disabled) {
+            context.setOpen(true);
+          }
+        }}
+        onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || disabled) {
+            return;
+          }
+
+          if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            context.setOpen(true);
+          }
+        }}
+        {...props}
+      >
+        {children}
+        <ChevronRight aria-hidden="true" focusable="false" className="ml-auto h-4 w-4" />
+      </AstryxTextRuntime>
+    );
+  },
+);
+
+export const DropdownMenuSubContent = React.forwardRef<HTMLDivElement, DropdownMenuSubContentProps>(
+  function DropdownMenuSubContent({ className, ...props }, ref) {
+    const context = useDropdownMenuSubContext('DropdownMenuSubContent');
+
+    if (!context.open) {
+      return null;
+    }
+
+    return (
+      <AstryxTextRuntime
+        ref={ref}
+        as="div"
+        role="menu"
+        className={cn(
+          'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg',
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
+);
+
+export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
+  function DropdownMenuContent(
+    { className, onKeyDown, sideOffset: _sideOffset = 4, ...props },
+    ref,
+  ) {
+    const context = useDropdownMenuContext('DropdownMenuContent');
+    const localRef = React.useRef<HTMLDivElement | null>(null);
+
+    React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement);
+
+    React.useEffect(() => {
+      localRef.current?.focus();
+
+      const handleDocumentKeyDown = (event: KeyboardEvent) => {
+        if (event.defaultPrevented || event.key !== 'ArrowDown') {
           return;
         }
 
-        if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          context.setOpen(true);
-        }
-      }}
-      {...props}
-    >
-      {children}
-      <ChevronRight aria-hidden="true" focusable="false" className="ml-auto h-4 w-4" />
-    </AstryxTextRuntime>
-  );
-});
-
-export const DropdownMenuSubContent = React.forwardRef<
-  HTMLDivElement,
-  DropdownMenuSubContentProps
->(function DropdownMenuSubContent({ className, ...props }, ref) {
-  const context = useDropdownMenuSubContext('DropdownMenuSubContent');
-
-  if (!context.open) {
-    return null;
-  }
-
-  return (
-    <AstryxTextRuntime
-      ref={ref}
-      as="div"
-      role="menu"
-      className={cn(
-        'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg',
-        className
-      )}
-      {...props}
-    />
-  );
-});
-
-export const DropdownMenuContent = React.forwardRef<
-  HTMLDivElement,
-  DropdownMenuContentProps
->(function DropdownMenuContent(
-  { className, onKeyDown, sideOffset: _sideOffset = 4, ...props },
-  ref
-) {
-  const context = useDropdownMenuContext('DropdownMenuContent');
-  const localRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement);
-
-  React.useEffect(() => {
-    localRef.current?.focus();
-
-    const handleDocumentKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.key !== 'ArrowDown') {
-        return;
-      }
-
-      const menu = localRef.current;
-      if (!menu || menu.contains(document.activeElement)) {
-        return;
-      }
-
-      event.preventDefault();
-      focusMenuItem(menu, 'first');
-    };
-
-    document.addEventListener('keydown', handleDocumentKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleDocumentKeyDown);
-    };
-  }, []);
-
-  if (!context.open) {
-    return null;
-  }
-
-  return (
-    <div
-      ref={localRef}
-      role="menu"
-      tabIndex={-1}
-      className={cn(
-        'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
-        className
-      )}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented) {
+        const menu = localRef.current;
+        if (!menu || menu.contains(document.activeElement)) {
           return;
         }
 
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          focusMenuItem(event.currentTarget, 'first');
-        } else if (event.key === 'Escape') {
-          context.setOpen(false);
-        }
-      }}
-      {...props}
-    />
-  );
-});
+        event.preventDefault();
+        focusMenuItem(menu, 'first');
+      };
+
+      document.addEventListener('keydown', handleDocumentKeyDown);
+
+      return () => {
+        document.removeEventListener('keydown', handleDocumentKeyDown);
+      };
+    }, []);
+
+    if (!context.open) {
+      return null;
+    }
+
+    return (
+      <div
+        ref={localRef}
+        role="menu"
+        tabIndex={-1}
+        className={cn(
+          'z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
+          className,
+        )}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented) {
+            return;
+          }
+
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            focusMenuItem(event.currentTarget, 'first');
+          } else if (event.key === 'Escape') {
+            context.setOpen(false);
+          }
+        }}
+        {...props}
+      />
+    );
+  },
+);
 
 export const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>(
-  function DropdownMenuItem({ className, disabled, inset, onClick, onKeyDown, onSelect, ...props }, ref) {
+  function DropdownMenuItem(
+    { className, disabled, inset, onClick, onKeyDown, onSelect, ...props },
+    ref,
+  ) {
     const context = useDropdownMenuContext('DropdownMenuItem');
 
     const selectItem = (event: Event) => {
@@ -401,26 +410,26 @@ export const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuIte
     };
 
     return (
-    <AstryxTextRuntime
-      ref={ref}
-      as="div"
-      role="menuitem"
+      <AstryxTextRuntime
+        ref={ref}
+        as="div"
+        role="menuitem"
         aria-disabled={disabled ? 'true' : undefined}
         tabIndex={disabled ? undefined : -1}
         className={cn(
           'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
           inset && 'pl-8',
           disabled && 'pointer-events-none opacity-50',
-          className
+          className,
         )}
         data-disabled={disabled ? '' : undefined}
-onClick={(event: React.MouseEvent<HTMLDivElement>) => {
+        onClick={(event: React.MouseEvent<HTMLDivElement>) => {
           onClick?.(event);
           if (!event.defaultPrevented) {
             selectItem(event.nativeEvent);
           }
         }}
-onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
           onKeyDown?.(event);
           if (event.defaultPrevented) {
             return;
@@ -438,9 +447,9 @@ onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
           }
         }}
         {...props}
-    />
-  );
-}
+      />
+    );
+  },
 );
 
 export const DropdownMenuCheckboxItem = React.forwardRef<
@@ -448,7 +457,7 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
   DropdownMenuCheckboxItemProps
 >(function DropdownMenuCheckboxItem(
   { className, children, checked = false, disabled, onCheckedChange, onClick, ...props },
-  ref
+  ref,
 ) {
   return (
     <DropdownMenuItem
@@ -457,7 +466,7 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
       aria-checked={checked}
       className={cn(
         'relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
-        className
+        className,
       )}
       disabled={disabled}
       onClick={(event) => {
@@ -476,40 +485,39 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
   );
 });
 
-export const DropdownMenuRadioItem = React.forwardRef<
-  HTMLDivElement,
-  DropdownMenuRadioItemProps
->(function DropdownMenuRadioItem({ className, children, disabled, onClick, value, ...props }, ref) {
-  const radioContext = React.useContext(DropdownMenuRadioGroupContext);
-  const checked = radioContext?.value === value;
+export const DropdownMenuRadioItem = React.forwardRef<HTMLDivElement, DropdownMenuRadioItemProps>(
+  function DropdownMenuRadioItem({ className, children, disabled, onClick, value, ...props }, ref) {
+    const radioContext = React.useContext(DropdownMenuRadioGroupContext);
+    const checked = radioContext?.value === value;
 
-  return (
-    <DropdownMenuItem
-      ref={ref}
-      role="menuitemradio"
-      aria-checked={checked}
-      className={cn(
-        'relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
-        className
-      )}
-      disabled={disabled}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented && !disabled) {
-          radioContext?.onValueChange?.(value);
-        }
-      }}
-      {...props}
-    >
-      <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-        {checked ? (
-          <Circle aria-hidden="true" focusable="false" className="h-2 w-2 fill-current" />
-        ) : null}
-      </span>
-      {children}
-    </DropdownMenuItem>
-  );
-});
+    return (
+      <DropdownMenuItem
+        ref={ref}
+        role="menuitemradio"
+        aria-checked={checked}
+        className={cn(
+          'relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground focus:ring-2 focus:ring-ring focus:ring-offset-1 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+          className,
+        )}
+        disabled={disabled}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented && !disabled) {
+            radioContext?.onValueChange?.(value);
+          }
+        }}
+        {...props}
+      >
+        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+          {checked ? (
+            <Circle aria-hidden="true" focusable="false" className="h-2 w-2 fill-current" />
+          ) : null}
+        </span>
+        {children}
+      </DropdownMenuItem>
+    );
+  },
+);
 
 export const DropdownMenuLabel = React.forwardRef<HTMLDivElement, DropdownMenuLabelProps>(
   function DropdownMenuLabel({ className, inset, ...props }, ref) {
@@ -521,16 +529,29 @@ export const DropdownMenuLabel = React.forwardRef<HTMLDivElement, DropdownMenuLa
         {...props}
       />
     );
-  }
+  },
 );
 
-export const DropdownMenuSeparator = React.forwardRef<
-  HTMLDivElement,
-  DropdownMenuSeparatorProps
->(function DropdownMenuSeparator({ className, ...props }, ref) {
-  return <div ref={ref} role="separator" className={cn('-mx-1 my-1 h-px bg-muted', className)} {...props} />;
-});
+export const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, DropdownMenuSeparatorProps>(
+  function DropdownMenuSeparator({ className, ...props }, ref) {
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: ARIA menu separator uses div
+      <div
+        ref={ref}
+        role="separator"
+        className={cn('-mx-1 my-1 h-px bg-muted', className)}
+        {...props}
+      />
+    );
+  },
+);
 
 export function DropdownMenuShortcut({ className, ...props }: DropdownMenuShortcutProps) {
-  return <AstryxTextRuntime as="span" className={cn('ml-auto text-xs tracking-widest opacity-60', className)} {...props} />;
+  return (
+    <AstryxTextRuntime
+      as="span"
+      className={cn('ml-auto text-xs tracking-widest opacity-60', className)}
+      {...props}
+    />
+  );
 }

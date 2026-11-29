@@ -1,7 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { Calendar as AstryxCalendar } from '@astryxdesign/core/Calendar';
+import * as React from 'react';
 
 import { cn } from '../lib/cn';
 import { Button } from './button';
@@ -18,7 +18,10 @@ type DateRange = {
 };
 type CalendarValue = ISODateString | DateRange;
 
-export type CalendarProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> & {
+export type CalendarProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  'defaultValue' | 'onChange'
+> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant'];
   captionLayout?: unknown;
   classNames?: unknown;
@@ -90,7 +93,7 @@ function Calendar({
       onFocusDateChange?.(nextFocusDate);
       onMonthChange?.(isoToDate(nextFocusDate));
     },
-    [onFocusDateChange, onMonthChange]
+    [onFocusDateChange, onMonthChange],
   );
 
   const handleChange = React.useCallback(
@@ -104,7 +107,7 @@ function Calendar({
 
       onSelect?.(valueAsDate ?? isoToDate(nextValue as ISODateString));
     },
-    [mode, onChange, onSelect]
+    [mode, onChange, onSelect],
   );
 
   const calendarProps = {

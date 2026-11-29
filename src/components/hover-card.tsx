@@ -1,8 +1,8 @@
 'use client';
 
+import { useHoverCard } from '@astryxdesign/core/HoverCard';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { useHoverCard } from '@astryxdesign/core/HoverCard';
 
 import { cn } from '../lib/cn';
 
@@ -49,11 +49,18 @@ function toPlacement(side: Side | undefined) {
 
 function getPart<T>(children: React.ReactNode, type: React.ComponentType<T>) {
   return React.Children.toArray(children).find(
-    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type
+    (child): child is React.ReactElement<T> => React.isValidElement(child) && child.type === type,
   );
 }
 
-const HoverCard = ({ children, open, defaultOpen, onOpenChange, openDelay, closeDelay }: HoverCardProps) => {
+const HoverCard = ({
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  openDelay,
+  closeDelay,
+}: HoverCardProps) => {
   const trigger = getPart(children, HoverCardTrigger);
   const content = getPart(children, HoverCardContent);
   const [isOpen, setIsOpen] = React.useState(Boolean(defaultOpen));
@@ -63,7 +70,7 @@ const HoverCard = ({ children, open, defaultOpen, onOpenChange, openDelay, close
       setIsOpen(next);
       onOpenChange?.(next);
     },
-    [onOpenChange]
+    [onOpenChange],
   );
   const hoverCard = useHoverCard({
     delay: openDelay,
@@ -99,11 +106,17 @@ const HoverCard = ({ children, open, defaultOpen, onOpenChange, openDelay, close
       React.cloneElement(triggerProps.children, {
         ref: (node: HTMLElement | null) => {
           hoverCard.ref(node);
-          setRef((triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref, node);
+          setRef(
+            (triggerProps.children as React.ReactElement & { ref?: React.Ref<HTMLElement> }).ref,
+            node,
+          );
         },
         'aria-describedby': hoverCard.describedBy,
         'data-state': state,
-        className: cn((triggerProps.children.props as { className?: string }).className, triggerProps.className),
+        className: cn(
+          (triggerProps.children.props as { className?: string }).className,
+          triggerProps.className,
+        ),
         ...openHandlers,
       } as Partial<React.HTMLAttributes<HTMLElement>>)
     ) : (
@@ -124,19 +137,24 @@ const HoverCard = ({ children, open, defaultOpen, onOpenChange, openDelay, close
     ? hoverCard.renderHoverCard(
         <div
           data-state={state}
-          className={cn('w-64 rounded-md border bg-popover p-4 text-popover-foreground shadow-md', content.props.className)}
+          className={cn(
+            'w-64 rounded-md border bg-popover p-4 text-popover-foreground shadow-md',
+            content.props.className,
+          )}
           {...content.props}
         >
           {content.props.children}
         </div>,
-        { placement: toPlacement(content.props.side), alignment: content.props.align }
+        { placement: toPlacement(content.props.side), alignment: content.props.align },
       )
     : null;
 
   return (
     <>
       {triggerNode}
-      {hoverNode && typeof document !== 'undefined' ? createPortal(hoverNode, document.body) : hoverNode}
+      {hoverNode && typeof document !== 'undefined'
+        ? createPortal(hoverNode, document.body)
+        : hoverNode}
     </>
   );
 };
@@ -152,7 +170,7 @@ const HoverCardTrigger = React.forwardRef<HTMLButtonElement, HoverCardTriggerPro
         {children}
       </button>
     );
-  }
+  },
 );
 HoverCardTrigger.displayName = 'HoverCardTrigger';
 
@@ -161,8 +179,8 @@ const HoverCardContent = React.forwardRef<HTMLDivElement, HoverCardContentProps>
     <div ref={ref} {...props}>
       {children}
     </div>
-  )
+  ),
 );
 HoverCardContent.displayName = 'HoverCardContent';
 
-export { HoverCard, HoverCardTrigger, HoverCardContent };
+export { HoverCard, HoverCardContent, HoverCardTrigger };

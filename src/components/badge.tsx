@@ -1,6 +1,6 @@
-import * as React from 'react';
 import { Badge as AstryxBadge } from '@astryxdesign/core/Badge';
 import { cva, type VariantProps } from 'class-variance-authority';
+import type * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -10,7 +10,7 @@ export const badgeVariants = cva('kui-badge', {
       default: 'kui-badge--accent',
       secondary: 'kui-badge--muted',
       destructive: 'kui-badge--danger',
-      outline: 'kui-badge--default'
+      outline: 'kui-badge--default',
     },
     tone: {
       default: 'kui-badge--default',
@@ -19,12 +19,12 @@ export const badgeVariants = cva('kui-badge', {
       danger: 'kui-badge--danger',
       success: 'kui-badge--success',
       warning: 'kui-badge--warning',
-      info: 'kui-badge--info'
-    }
+      info: 'kui-badge--info',
+    },
   },
   defaultVariants: {
-    variant: 'default'
-  }
+    variant: 'default',
+  },
 });
 
 export interface BadgeProps
@@ -33,7 +33,10 @@ export interface BadgeProps
 
 type AstryxBadgeVariant = React.ComponentProps<typeof AstryxBadge>['variant'];
 
-function toAstryxBadgeVariant(tone: BadgeProps['tone'], variant: BadgeProps['variant']): AstryxBadgeVariant {
+function toAstryxBadgeVariant(
+  tone: BadgeProps['tone'],
+  variant: BadgeProps['variant'],
+): AstryxBadgeVariant {
   if (tone === 'success') {
     return 'success';
   }
@@ -59,7 +62,10 @@ export function Badge({ className, tone, variant, children, ...props }: BadgePro
       label={children}
       variant={toAstryxBadgeVariant(tone, variant)}
       className={cn(badgeVariants({ tone, variant }), className)}
-      {...(props as Omit<React.ComponentProps<typeof AstryxBadge>, 'label' | 'variant' | 'className'>)}
+      {...(props as Omit<
+        React.ComponentProps<typeof AstryxBadge>,
+        'label' | 'variant' | 'className'
+      >)}
     />
   );
 }

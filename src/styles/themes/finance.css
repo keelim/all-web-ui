@@ -60,11 +60,12 @@
   --kui-shadow-soft: 0 12px 32px rgb(15 23 42 / 0.05);
   --kui-shadow-panel: 0 16px 40px rgb(15 23 42 / 0.08);
 
-  --font-sans: 'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-sans:
+    'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   --font-display: 'Pretendard', 'Pretendard Variable', ui-sans-serif, system-ui, sans-serif;
   --font-numeric: 'JetBrains Mono', 'SF Mono', ui-monospace, 'Roboto Mono', monospace;
-
 
   /* Semantic HSL bridge — mirrors keelim-vercel/app/globals.css so downstream
      Tailwind components inherit the same tokens. */

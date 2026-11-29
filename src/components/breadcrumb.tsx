@@ -1,7 +1,7 @@
-import * as React from 'react';
 import { Link as AstryxLink } from '@astryxdesign/core/Link';
 import { Text as AstryxText } from '@astryxdesign/core/Text';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
+import * as React from 'react';
 
 import { cn } from '../lib/cn';
 
@@ -21,22 +21,28 @@ export const Breadcrumb = React.forwardRef<
   );
 });
 
-export const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWithoutRef<'ol'>>(
-  function BreadcrumbList({ className, ...props }, ref) {
-    return (
-      <ol
-        ref={ref}
-        className={cn('flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5', className)}
-        {...props}
-      />
-    );
-  }
-);
+export const BreadcrumbList = React.forwardRef<
+  HTMLOListElement,
+  React.ComponentPropsWithoutRef<'ol'>
+>(function BreadcrumbList({ className, ...props }, ref) {
+  return (
+    <ol
+      ref={ref}
+      className={cn(
+        'flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5',
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 
 export const BreadcrumbItem = React.forwardRef<HTMLLIElement, React.ComponentPropsWithoutRef<'li'>>(
   function BreadcrumbItem({ className, ...props }, ref) {
-    return <li ref={ref} className={cn('inline-flex items-center gap-1.5', className)} {...props} />;
-  }
+    return (
+      <li ref={ref} className={cn('inline-flex items-center gap-1.5', className)} {...props} />
+    );
+  },
 );
 
 export const BreadcrumbLink = React.forwardRef<
@@ -46,7 +52,11 @@ export const BreadcrumbLink = React.forwardRef<
   if (asChild && React.isValidElement(children)) {
     return React.cloneElement(children, {
       ref,
-      className: cn((children.props as { className?: string }).className, 'transition-colors hover:text-foreground', className),
+      className: cn(
+        (children.props as { className?: string }).className,
+        'transition-colors hover:text-foreground',
+        className,
+      ),
       ...props,
     } as Partial<React.HTMLAttributes<HTMLElement>>);
   }
@@ -70,25 +80,31 @@ export const BreadcrumbLink = React.forwardRef<
   );
 });
 
-export const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithoutRef<'span'>>(
-  function BreadcrumbPage({ className, ...props }, ref) {
-    return (
-      <AstryxTextRuntime
-        ref={ref}
-        as="span"
-        aria-current="page"
-        className={cn('font-normal text-foreground', className)}
-        {...props}
-      />
-    );
-  }
-);
+export const BreadcrumbPage = React.forwardRef<
+  HTMLSpanElement,
+  React.ComponentPropsWithoutRef<'span'>
+>(function BreadcrumbPage({ className, ...props }, ref) {
+  return (
+    <AstryxTextRuntime
+      ref={ref}
+      as="span"
+      aria-current="page"
+      className={cn('font-normal text-foreground', className)}
+      {...props}
+    />
+  );
+});
 
 export function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<'li'>) {
   const separator = React.useContext(BreadcrumbSeparatorContext);
 
   return (
-    <li role="presentation" aria-hidden="true" className={cn('[&>svg]:size-3.5', className)} {...props}>
+    <li
+      role="presentation"
+      aria-hidden="true"
+      className={cn('[&>svg]:size-3.5', className)}
+      {...props}
+    >
       {children !== undefined ? children : separator !== undefined ? separator : <ChevronRight />}
     </li>
   );
@@ -96,7 +112,12 @@ export function BreadcrumbSeparator({ children, className, ...props }: React.Com
 
 export function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<'span'>) {
   return (
-    <span role="presentation" aria-hidden="true" className={cn('flex h-9 w-9 items-center justify-center', className)} {...props}>
+    <span
+      role="presentation"
+      aria-hidden="true"
+      className={cn('flex h-9 w-9 items-center justify-center', className)}
+      {...props}
+    >
       <MoreHorizontal className="h-4 w-4" />
       <span className="sr-only">More</span>
     </span>
